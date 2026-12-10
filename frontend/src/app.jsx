@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 import AnnouncementBar from "./components/announcementbar";
+import DemoBanner from "./components/demobanner";
 import Navbar from "./components/navbar";
 import Footer from "./components/footer";
 import WhatsAppButton from "./components/whatsappbutton";
@@ -64,6 +65,7 @@ function App() {
             >
               Skip to content
             </a>
+            <DemoBanner />
             <AnnouncementBar />
             <Navbar />
             <main id="main" className="flex-1">

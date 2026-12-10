@@ -1,6 +1,6 @@
 # Deploying NEXUS
 
-The frontend is already on Vercel. For the live demo to show products, the backend (Laravel API + MySQL) has to run on a server too. This guide uses [Railway](https://railway.app), which runs Laravel and MySQL with no server setup. Render or any PHP host works the same way.
+The frontend is already on Vercel. With no backend it runs in demo mode: the catalog, cart and wishlist work from a bundled snapshot. For accounts, checkout and the admin panel, the backend (Laravel API + MySQL) has to run on a server too. This guide uses [Railway](https://railway.app), which runs Laravel and MySQL with no server setup. Render or any PHP host works the same way.
 
 ## 1. Backend on Railway
 
@@ -39,7 +39,7 @@ The seeders are safe to run on every deploy: they update the catalog and admin b
 2. Add `VITE_API_URL` = `https://<your-railway-domain>/api/v1` for **Production**.
 3. **Deployments → ⋯ → Redeploy** (environment variables are read at build time).
 
-Open the live site: products, login, checkout and the admin panel (`/admin`) now work.
+Open the live site: the demo banner is gone, and products, login, checkout and the admin panel (`/admin`) now come from the real API.
 
 ## Notes
 

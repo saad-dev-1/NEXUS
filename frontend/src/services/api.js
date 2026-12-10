@@ -1,6 +1,14 @@
 import axios from 'axios';
 
+import demoAdapter from '../demo/demoAdapter';
+
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+
+// A production build with no API configured (the hosted preview) runs in demo
+// mode: the catalog is served from a bundled snapshot. VITE_DEMO_MODE forces it.
+export const DEMO_MODE =
+  import.meta.env.VITE_DEMO_MODE === 'true' ||
+  (import.meta.env.PROD && !import.meta.env.VITE_API_URL);
 
 const api = axios.create({
   baseURL: API_URL,
@@ -9,6 +17,7 @@ const api = axios.create({
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   },
+  ...(DEMO_MODE && { adapter: demoAdapter }),
 });
 
 api.interceptors.request.use((config) => {

@@ -1,0 +1,63 @@
+<?php
+
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        //
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // API errors use the same { success, message, errors } shape as normal responses.
+        $isApi = fn (Request $request) => $request->is('api/*');
+
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $isApi($request) || $request->expectsJson());
+
+        $exceptions->render(function (ValidationException $e, Request $request) use ($isApi) {
+            if ($isApi($request)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => collect($e->errors())->flatten()->first() ?? 'Please check the form.',
+                    'errors' => $e->errors(),
+                ], 422);
+            }
+        });
+
+        $exceptions->render(function (AuthenticationException $e, Request $request) use ($isApi) {
+            if ($isApi($request)) {
+                return response()->json(['success' => false, 'message' => 'Please log in to continue.'], 401);
+            }
+        });
+
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) use ($isApi) {
+            if ($isApi($request)) {
+                $message = ($e->getPrevious() instanceof ModelNotFoundException || $request->route()) ? 'Not found.' : 'This endpoint does not exist.';
+
+                return response()->json(['success' => false, 'message' => $message], 404);
+            }
+        });
+
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($isApi) {
+            if ($isApi($request)) {
+                $message = $e->getStatusCode() === 429
+                    ? 'Too many attempts. Please wait a minute and try again.'
+                    : ($e->getMessage() ?: 'Request failed.');
+
+                return response()->json(['success' => false, 'message' => $message], $e->getStatusCode(), $e->getHeaders());
+            }
+        });
+    })->create();

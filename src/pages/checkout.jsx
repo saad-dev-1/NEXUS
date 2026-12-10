@@ -240,7 +240,7 @@ export default function Checkout() {
           Back to Cart
         </Link>
 
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-[-0.03em] mb-6 md:mb-8">
+        <h1 className="page-title mb-6 md:mb-8">
           Checkout
         </h1>
 
@@ -400,7 +400,7 @@ export default function Checkout() {
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
                 placeholder="Any special instructions? (optional)"
-                className="w-full rounded-xl border border-border bg-bg-tertiary px-4 py-3 text-small focus:border-accent focus:outline-none resize-none"
+                className="input !py-3 resize-none"
               />
             </motion.div>
           </div>

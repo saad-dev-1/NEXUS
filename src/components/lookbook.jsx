@@ -65,6 +65,8 @@ export default function Lookbook() {
                 <img
                   src={item.image}
                   alt={item.title}
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-smooth group-hover:scale-110"
                 />
                 
@@ -84,7 +86,7 @@ export default function Lookbook() {
                     </div>
                     
                     {/* Arrow Icon pops in on hover */}
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:rotate-45 group-hover:scale-100 scale-50">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black transition-all duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:scale-50 group-hover:opacity-100 group-hover:rotate-45 group-hover:scale-100">
                       <ArrowUpRight size={18} />
                     </div>
                   </div>

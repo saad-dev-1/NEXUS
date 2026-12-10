@@ -69,7 +69,7 @@ export default function Register() {
           className="rounded-3xl border border-border bg-bg-secondary p-8"
         >
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-extrabold tracking-[-0.03em] mb-2">
+            <h1 className="page-title mb-2">
               Create account
             </h1>
             <p className="text-small text-text-secondary">

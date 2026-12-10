@@ -129,7 +129,7 @@ export default function Contact() {
 
             <motion.h1
               variants={fadeUp}
-              className="text-4xl md:text-5xl font-extrabold tracking-[-0.04em] leading-[1.05] mb-4"
+              className="display-title leading-[1.05] mb-4"
             >
               We'd love to <span className="text-accent">hear from you.</span>
             </motion.h1>
@@ -206,7 +206,7 @@ export default function Contact() {
 
               <motion.h2
                 variants={fadeUp}
-                className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.1] mb-6"
+                className="page-title leading-[1.1] mb-6"
               >
                 Send us a message
               </motion.h2>

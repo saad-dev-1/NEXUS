@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import AnnouncementBar from "./components/announcementbar";
 import Navbar from "./components/navbar";
 import Footer from "./components/footer";
@@ -43,6 +44,7 @@ const protect = (el) => <ProtectedRoute>{el}</ProtectedRoute>;
 
 function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <ToastProvider>
       <AuthProvider>
         <CartProvider>
@@ -87,6 +89,7 @@ function App() {
         </CartProvider>
       </AuthProvider>
     </ToastProvider>
+    </MotionConfig>
   );
 }
 

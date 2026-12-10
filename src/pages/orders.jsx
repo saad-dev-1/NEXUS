@@ -66,7 +66,7 @@ export default function Orders() {
           transition={{ duration: 0.5 }}
         >
           <div className="mb-8">
-            <h1 className="text-3xl font-extrabold tracking-[-0.03em] mb-1">
+            <h1 className="page-title mb-1">
               My Orders
             </h1>
             <p className="text-small text-text-secondary">

@@ -117,7 +117,7 @@ export default function About() {
           >
             {stats.map((stat) => (
               <motion.div key={stat.label} variants={fadeUp} className="text-center">
-                <p className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] text-accent mb-2">
+                <p className="page-title text-accent mb-2">
                   {stat.value}
                 </p>
                 <p className="text-small text-text-secondary">{stat.label}</p>
@@ -180,7 +180,7 @@ export default function About() {
 
               <motion.h2
                 variants={fadeUp}
-                className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.1] mb-6"
+                className="page-title leading-[1.1] mb-6"
               >
                 Make great tech accessible to every Pakistani.
               </motion.h2>
@@ -227,7 +227,7 @@ export default function About() {
             className="text-center max-w-2xl mx-auto mb-12 md:mb-16"
           >
             <p className="section-label mb-4">What We Stand For</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.1]">
+            <h2 className="page-title leading-[1.1]">
               Values that guide everything
             </h2>
           </motion.div>
@@ -277,7 +277,7 @@ export default function About() {
               <Heart size={16} className="text-accent" fill="currentColor" />
             </div>
 
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.15] mb-4 max-w-2xl mx-auto">
+            <h2 className="page-title leading-[1.15] mb-4 max-w-2xl mx-auto">
               Ready to upgrade your setup?
             </h2>
 

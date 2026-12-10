@@ -121,7 +121,7 @@ function ReviewForm({ productId, onSubmitted }) {
           onChange={(e) => setTitle(e.target.value)}
           maxLength={100}
           placeholder="Sum it up in a few words"
-          className="w-full rounded-xl border border-border bg-bg-secondary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
+          className="input"
         />
       </div>
       <div>
@@ -135,7 +135,7 @@ function ReviewForm({ productId, onSubmitted }) {
           rows={4}
           maxLength={2000}
           placeholder="How is the quality? Did it match the photos? Would you recommend it?"
-          className="w-full rounded-xl border border-border bg-bg-secondary px-3 py-2.5 text-small focus:border-accent focus:outline-none resize-y"
+          className="input resize-y"
         />
       </div>
       {error && <p className="text-tiny text-error" role="alert">{error}</p>}
@@ -191,7 +191,7 @@ export default function ProductReviews({ product }) {
           {/* Summary */}
           <div>
             <p className="section-label mb-3">Reviews</p>
-            <h2 id="reviews-heading" className="text-2xl md:text-3xl font-extrabold tracking-[-0.03em] mb-6">
+            <h2 id="reviews-heading" className="section-title mb-6">
               What customers say
             </h2>
 

@@ -15,7 +15,7 @@ export default function Wishlist() {
     <section className="section-padding">
       <div className="container-custom">
         <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] mb-1">
+          <h1 className="page-title mb-1">
             Wishlist
           </h1>
           <p className="text-small text-text-secondary">

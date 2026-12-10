@@ -30,7 +30,7 @@ export default function OrderFailed() {
             </div>
           </div>
 
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] mb-3">
+          <h1 className="page-title mb-3">
             Payment didn't go through
           </h1>
 

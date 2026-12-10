@@ -42,8 +42,7 @@ const PK_CITIES = [
 ];
 const PROVINCES = ["Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "Islamabad Capital Territory", "Gilgit-Baltistan", "Azad Kashmir"];
 
-const inputClass =
-  "w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none";
+const inputClass = "input";
 const labelClass = "text-tiny font-medium text-text-secondary mb-1.5 block";
 
 function Field({ id, label, children }) {

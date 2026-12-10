@@ -85,6 +85,26 @@
   ::selection {
     @apply bg-accent text-white;
   }
+
+  /* Visible keyboard focus everywhere (mouse clicks don't show it) */
+  :focus-visible {
+    outline: 2px solid theme("colors.accent.DEFAULT");
+    outline-offset: 2px;
+  }
+
+  /* Respect the system "reduce motion" setting */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer components {
@@ -122,6 +142,32 @@
 
   .section-label {
     @apply text-tiny font-semibold uppercase text-accent tracking-widest;
+  }
+
+  /* Type scale: use these instead of repeating text-3xl/tracking combos */
+  .display-title {
+    @apply text-4xl md:text-5xl font-extrabold tracking-[-0.04em];
+  }
+
+  .page-title {
+    @apply text-3xl md:text-4xl font-extrabold tracking-[-0.03em];
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-extrabold tracking-[-0.03em];
+  }
+
+  /* Form fields */
+  .input {
+    @apply w-full rounded-xl border border-border bg-bg-tertiary px-3.5 py-2.5 text-small text-text-primary
+           placeholder:text-text-muted transition-colors duration-200
+           hover:border-border-hover focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20
+           disabled:opacity-60;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-3xl border border-border bg-bg-secondary;
   }
 
   .divider {

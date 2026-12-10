@@ -18,6 +18,7 @@ import { formatPrice } from "../data/products";
 import { useCart, maxQtyFor } from "../context/cartcontext";
 import { siteConfig } from "../data/siteConfig";
 import usePageMeta from "../hooks/usePageMeta";
+import useProductSchema from "../hooks/useProductSchema";
 import ProductCard from "../components/productcard";
 import WishlistButton from "../components/wishlistbutton";
 import ProductReviews from "../components/productreviews";
@@ -97,13 +98,28 @@ export default function Product() {
     product?.name || (error ? "Product not found" : null),
     product?.shortDescription || product?.description
   );
+  useProductSchema(product);
 
   // Loading state
   if (loading) {
     return (
-      <section className="section-padding">
-        <div className="container-custom flex justify-center py-20">
-          <Loader2 size={40} className="animate-spin text-accent" />
+      <section className="section-padding" role="status" aria-label="Loading product">
+        <div className="container-custom">
+          <div className="h-4 w-28 rounded bg-bg-elevated animate-pulse mb-8" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+            <div className="aspect-square rounded-3xl bg-bg-elevated animate-pulse" />
+            <div className="flex flex-col gap-4">
+              <div className="h-3 w-24 rounded bg-bg-elevated animate-pulse" />
+              <div className="h-9 w-4/5 rounded bg-bg-elevated animate-pulse" />
+              <div className="h-4 w-32 rounded bg-bg-elevated animate-pulse" />
+              <div className="h-8 w-40 rounded bg-bg-elevated animate-pulse mt-2" />
+              <div className="h-20 w-full rounded bg-bg-elevated animate-pulse mt-2" />
+              <div className="flex gap-3 mt-2">
+                <div className="h-12 flex-1 rounded-full bg-bg-elevated animate-pulse" />
+                <div className="h-12 flex-1 rounded-full bg-bg-elevated animate-pulse" />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     );
@@ -117,7 +133,7 @@ export default function Product() {
           <p className="text-tiny font-semibold uppercase tracking-widest text-accent mb-4">
             Product Not Found
           </p>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-[-0.04em] mb-4">
+          <h1 className="display-title mb-4">
             This product is not available
           </h1>
           <p className="text-body text-text-secondary mb-8 max-w-md mx-auto">
@@ -246,7 +262,7 @@ export default function Product() {
                 {product.brand}
               </p>
 
-              <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] mb-4">
+              <h1 className="page-title mb-4">
                 {product.name}
               </h1>
 
@@ -376,7 +392,7 @@ export default function Product() {
               className="mb-10"
             >
               <p className="section-label mb-3">You May Also Like</p>
-              <h2 className="text-2xl md:text-3xl font-extrabold tracking-[-0.03em]">
+              <h2 className="section-title">
                 Related Products
               </h2>
             </motion.div>

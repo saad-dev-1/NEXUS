@@ -47,7 +47,7 @@ export default function RecentlyViewed({ excludeId }) {
     <section className="section-padding border-t border-border" aria-labelledby="recent-heading">
       <div className="container-custom">
         <p className="section-label mb-3">Pick up where you left off</p>
-        <h2 id="recent-heading" className="text-2xl md:text-3xl font-extrabold tracking-[-0.03em] mb-10">
+        <h2 id="recent-heading" className="section-title mb-10">
           Recently viewed
         </h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">

@@ -116,7 +116,7 @@ export default function Profile() {
           {/* Header */}
           <div className="flex items-start justify-between mb-8">
             <div>
-              <h1 className="text-3xl font-extrabold tracking-[-0.03em] mb-1">
+              <h1 className="page-title mb-1">
                 My Profile
               </h1>
               <p className="text-small text-text-secondary">
@@ -249,7 +249,7 @@ export default function Profile() {
                     })
                   }
                   required
-                  className="w-full rounded-xl border border-border bg-bg-tertiary px-4 py-3 text-small text-text-primary focus:border-accent focus:outline-none transition-colors"
+                  className="input !py-3"
                 />
               </div>
 
@@ -265,7 +265,7 @@ export default function Profile() {
                       setPasswordForm({ ...passwordForm, password: e.target.value })
                     }
                     required
-                    className="w-full rounded-xl border border-border bg-bg-tertiary px-4 py-3 text-small text-text-primary focus:border-accent focus:outline-none transition-colors"
+                    className="input !py-3"
                   />
                 </div>
                 <div>
@@ -282,7 +282,7 @@ export default function Profile() {
                       })
                     }
                     required
-                    className="w-full rounded-xl border border-border bg-bg-tertiary px-4 py-3 text-small text-text-primary focus:border-accent focus:outline-none transition-colors"
+                    className="input !py-3"
                   />
                 </div>
               </div>

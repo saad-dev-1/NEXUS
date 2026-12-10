@@ -36,7 +36,7 @@ class DashboardController extends Controller
             'pending_orders' => $orders()->where('status', 'pending')->count(),
             'customers' => User::where('is_admin', false)->when($admin->is_demo, fn ($q) => $q->where('is_demo', true))->count(),
             'products' => Product::count(),
-            'orders_by_status' => $orders()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'orders_by_status' => $orders()->toBase()->selectRaw('status, count(*) as orders_count')->groupBy('status')->pluck('orders_count', 'status')->map(fn ($n) => (int) $n),
             'revenue_last_14_days' => $days,
             'low_stock' => Product::where('manage_stock', true)->where('stock_quantity', '<=', 5)
                 ->orderBy('stock_quantity')->limit(6)->get(['id', 'name', 'slug', 'stock_quantity']),

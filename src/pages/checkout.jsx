@@ -358,16 +358,18 @@ export default function Checkout() {
               <h2 className="text-h4 font-bold mb-4">Payment Method</h2>
               <div className="space-y-3">
                 {[
-                  { value: "cod", label: "Cash on Delivery", desc: "Pay when you receive" },
-                  { value: "jazzcash", label: "JazzCash / EasyPaisa", desc: "Pay via mobile wallet" },
-                  { value: "stripe", label: "Card Payment", desc: "Visa / Mastercard (International)" },
+                  { value: "cod", label: "Cash on Delivery", desc: "Pay in cash when your order arrives" },
+                  { value: "jazzcash", label: "JazzCash / EasyPaisa", desc: "Mobile wallet payments", soon: true },
+                  { value: "stripe", label: "Card Payment", desc: "Visa / Mastercard", soon: true },
                 ].map((opt) => (
                   <label
                     key={opt.value}
-                    className={`flex items-center gap-3 p-3 sm:p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                      paymentMethod === opt.value
-                        ? "border-accent bg-accent/5"
-                        : "border-border bg-bg-tertiary hover:border-border-hover"
+                    className={`flex items-center gap-3 p-3 sm:p-4 rounded-2xl border-2 transition-all ${
+                      opt.soon
+                        ? "border-border bg-bg-tertiary opacity-60 cursor-not-allowed"
+                        : paymentMethod === opt.value
+                          ? "border-accent bg-accent/5 cursor-pointer"
+                          : "border-border bg-bg-tertiary hover:border-border-hover cursor-pointer"
                     }`}
                   >
                     <input
@@ -376,12 +378,18 @@ export default function Checkout() {
                       value={opt.value}
                       checked={paymentMethod === opt.value}
                       onChange={() => setPaymentMethod(opt.value)}
+                      disabled={opt.soon}
                       className="shrink-0"
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-small font-semibold">{opt.label}</p>
                       <p className="text-tiny text-text-muted">{opt.desc}</p>
                     </div>
+                    {opt.soon && (
+                      <span className="shrink-0 rounded-full bg-bg-secondary border border-border px-2.5 py-1 text-tiny font-semibold text-text-muted">
+                        Coming soon
+                      </span>
+                    )}
                   </label>
                 ))}
               </div>

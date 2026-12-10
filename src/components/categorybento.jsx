@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Headphones, Zap, ShieldCheck, Lightbulb, Cable } from "lucide-react";
+import { ArrowUpRight, Headphones, Zap, ShieldCheck, Watch, Keyboard } from "lucide-react";
 import SectionHeading from "./sectionheading";
 
 const categories = [
@@ -31,28 +31,28 @@ const categories = [
     size: "small",
     gradient: "from-success/10 via-success/5 to-transparent",
     border: "hover:border-success/30",
-    image: "https://picsum.photos/seed/protection/600/600",
+    image: "/images/categories/category-protection.jpg",
     fallbackIcon: ShieldCheck,
   },
   {
-    title: "Smart Home",
-    description: "Lights, plugs, sensors",
-    slug: "smart-home",
-    size: "small",
-    gradient: "from-purple-500/10 via-purple-500/5 to-transparent",
-    border: "hover:border-purple-500/30",
-    image: "https://picsum.photos/seed/smarthome/600/600",
-    fallbackIcon: Lightbulb,
-  },
-  {
-    title: "Accessories",
-    description: "Cables, stands and more",
-    slug: "power",
+    title: "Wearables",
+    description: "Smartwatches and trackers",
+    slug: "wearables",
     size: "small",
     gradient: "from-pink-500/10 via-pink-500/5 to-transparent",
     border: "hover:border-pink-500/30",
-    image: "https://images.pexels.com/photos/4219862/pexels-photo-4219862.jpeg?auto=compress&cs=tinysrgb&w=600",
-    fallbackIcon: Cable,
+    image: "/images/categories/category-wearables.jpg",
+    fallbackIcon: Watch,
+  },
+  {
+    title: "Desk Setup",
+    description: "Keyboards, mice, cables",
+    slug: "desk-setup",
+    size: "small",
+    gradient: "from-purple-500/10 via-purple-500/5 to-transparent",
+    border: "hover:border-purple-500/30",
+    image: "/images/categories/category-desk-setup.jpg",
+    fallbackIcon: Keyboard,
   },
 ];
 

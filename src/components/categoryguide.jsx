@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Headphones, Zap, ShieldCheck, Home } from "lucide-react";
+import { Headphones, Zap, ShieldCheck, Home, Watch, Keyboard } from "lucide-react";
 import SectionHeading from "./sectionheading";
 
 const categories = [
@@ -36,6 +36,22 @@ const categories = [
     accent: "text-purple-400",
     accentBg: "bg-purple-400/10",
   },
+  {
+    icon: Watch,
+    title: "Wearables",
+    description: "Smartwatches and trackers for health and focus.",
+    slug: "wearables",
+    accent: "text-pink-400",
+    accentBg: "bg-pink-400/10",
+  },
+  {
+    icon: Keyboard,
+    title: "Desk Setup",
+    description: "Keyboards, mice and cables for a clean workspace.",
+    slug: "desk-setup",
+    accent: "text-cyan-400",
+    accentBg: "bg-cyan-400/10",
+  },
 ];
 
 const fadeUp = {
@@ -63,7 +79,7 @@ export default function CategoryGuide() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 auto-rows-fr"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 auto-rows-fr"
         >
           {categories.map((cat) => (
             <motion.div key={cat.title} variants={fadeUp} className="h-full">

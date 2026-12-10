@@ -11,6 +11,8 @@ const footerLinks = {
     { label: "Power", href: "/shop?category=power" },
     { label: "Protection", href: "/shop?category=protection" },
     { label: "Smart Home", href: "/shop?category=smart-home" },
+    { label: "Wearables", href: "/shop?category=wearables" },
+    { label: "Desk Setup", href: "/shop?category=desk-setup" },
   ],
   support: [
     { label: "Contact Us", href: "/contact" },

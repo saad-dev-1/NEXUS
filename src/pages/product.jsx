@@ -22,6 +22,7 @@ import useProductSchema from "../hooks/useProductSchema";
 import ProductCard from "../components/productcard";
 import WishlistButton from "../components/wishlistbutton";
 import ProductReviews from "../components/productreviews";
+import ProductDetails from "../components/productdetails";
 import RecentlyViewed, { recordProductView } from "../components/recentlyviewed";
 
 export default function Product() {
@@ -377,6 +378,8 @@ export default function Product() {
           </div>
         </div>
       </section>
+
+      <ProductDetails product={product} />
 
       <ProductReviews key={`reviews-${product.id}`} product={product} />
 

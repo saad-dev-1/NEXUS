@@ -7,6 +7,7 @@ import {
   Speaker,
   Cable,
   Watch,
+  Keyboard,
 } from "lucide-react";
 
 // Category → Icon mapping (exported so cart can use)
@@ -19,6 +20,8 @@ export const iconMap = {
   speaker: Speaker,
   cables: Cable,
   watches: Watch,
+  wearables: Watch,
+  "desk setup": Keyboard,
   general: Headphones,
 };
 
@@ -31,6 +34,8 @@ const accentMap = {
   speaker: "accent",
   cables: "star",
   watches: "purple",
+  wearables: "purple",
+  "desk setup": "accent",
   general: "accent",
 };
 

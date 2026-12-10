@@ -84,13 +84,13 @@ function ReviewForm({ productId, onSubmitted }) {
 
     setSending(true);
     try {
-      await reviewAPI.create({
+      const res = await reviewAPI.create({
         product_id: productId,
         rating,
         title: title.trim() || null,
         comment: comment.trim(),
       });
-      toast.success("Thanks! Your review will appear after approval.", 5000);
+      toast.success(res?.data?.message || "Thanks for your review!", 5000);
       setRating(0);
       setTitle("");
       setComment("");

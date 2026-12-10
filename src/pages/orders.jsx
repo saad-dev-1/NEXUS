@@ -40,9 +40,8 @@ export default function Orders() {
         if (cancelled) return;
         const raw = res.data.data?.data || res.data.data || [];
         setOrders(raw);
-      } catch (err) {
+      } catch {
         if (cancelled) return;
-        console.error("Orders fetch failed:", err);
         setError("Failed to load orders");
       } finally {
         if (!cancelled) setLoading(false);

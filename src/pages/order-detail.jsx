@@ -16,6 +16,9 @@ import { useAuth } from "../context/authcontext";
 import { orderAPI, API_URL as API_BASE_URL } from "../services/api";
 import { formatPrice } from "../data/products";
 import usePageMeta from "../hooks/usePageMeta";
+import OrderTimeline from "../components/ordertimeline";
+import { useToast } from "../context/toastcontext";
+import { siteConfig } from "../data/siteConfig";
 
 
 export default function OrderDetail() {
@@ -23,6 +26,7 @@ export default function OrderDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const toast = useToast();
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -43,9 +47,8 @@ export default function OrderDetail() {
         const res = await orderAPI.show(id);
         if (cancelled) return;
         setOrder(res.data.data);
-      } catch (err) {
+      } catch {
         if (cancelled) return;
-        console.error("Order fetch failed:", err);
         setError("Order not found");
       } finally {
         if (!cancelled) setLoading(false);
@@ -66,8 +69,9 @@ export default function OrderDetail() {
     try {
       const res = await orderAPI.cancel(order.id);
       setOrder(res.data.data);
+      toast.success("Your order has been cancelled.");
     } catch (err) {
-      alert(err.response?.data?.message || "Cancel failed");
+      toast.error(err.response?.data?.message || "Couldn't cancel the order. Please contact us.");
     } finally {
       setCancelling(false);
     }
@@ -102,9 +106,8 @@ export default function OrderDetail() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error("Invoice download failed:", err);
-      alert("Invoice download failed. Please try again.");
+    } catch {
+      toast.error("Invoice download failed. Please try again.");
     } finally {
       setDownloadingInvoice(false);
     }
@@ -207,6 +210,8 @@ export default function OrderDetail() {
             )}
           </div>
 
+          <OrderTimeline status={order.status} />
+
           {/* Info Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div className="rounded-2xl border border-border bg-bg-secondary p-5">
@@ -247,6 +252,21 @@ export default function OrderDetail() {
               )}
             </div>
           </div>
+
+          {/* Help */}
+          <a
+            href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
+              `Hi ${siteConfig.brandName}, I have a question about order ${order.order_number}.`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-border bg-bg-secondary p-4 text-small hover:border-border-hover transition-colors"
+          >
+            <span className="text-text-secondary">
+              Question about this order? <span className="font-medium text-text-primary">Message us on WhatsApp</span>
+            </span>
+            <span aria-hidden="true" className="text-accent">→</span>
+          </a>
 
           {/* Shipment */}
           {order.shipment && (

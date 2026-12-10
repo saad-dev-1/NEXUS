@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { User, Mail, Phone, Loader2, AlertCircle, Check, LogOut } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authcontext";
 import { authAPI } from "../services/api";
 import usePageMeta from "../hooks/usePageMeta";
+import AddressBook from "../components/addressbook";
 
 export default function Profile() {
   usePageMeta("My profile");
@@ -37,13 +38,6 @@ export default function Profile() {
       phone: user?.phone || "",
     });
   }
-
-  // Redirect if not authenticated (only navigate — no setState)
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate("/login");
-    }
-  }, [isAuthenticated, navigate]);
 
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
@@ -233,6 +227,8 @@ export default function Profile() {
             </form>
           </div>
 
+          <AddressBook />
+
           {/* Password Card */}
           <div className="rounded-3xl border border-border bg-bg-secondary p-6 md:p-8">
             <h2 className="text-h4 font-bold mb-6">Change Password</h2>
@@ -244,6 +240,7 @@ export default function Profile() {
                 </label>
                 <input
                   type="password"
+                  autoComplete="current-password"
                   value={passwordForm.current_password}
                   onChange={(e) =>
                     setPasswordForm({
@@ -314,6 +311,12 @@ export default function Profile() {
               className="rounded-full border border-border bg-bg-tertiary px-4 py-2 text-small text-text-secondary hover:border-border-hover hover:text-text-primary transition-colors"
             >
               My Orders
+            </Link>
+            <Link
+              to="/wishlist"
+              className="rounded-full border border-border bg-bg-tertiary px-4 py-2 text-small text-text-secondary hover:border-border-hover hover:text-text-primary transition-colors"
+            >
+              Wishlist
             </Link>
             <Link
               to="/shop"

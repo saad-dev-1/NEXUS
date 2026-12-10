@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingBag, Menu, X, Zap, User, LogOut, Package } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, Zap, User, LogOut, Package, Heart } from "lucide-react";
+import { useWishlist } from "../context/wishlistcontext";
 import { useCart } from "../context/cartcontext";
 import { useAuth } from "../context/authcontext";
 import SearchModal from "./searchmodal";
@@ -19,6 +20,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { openCart, totalItems } = useCart();
+  const { count: wishlistCount } = useWishlist();
   const { user, isAuthenticated, logout } = useAuth();
 
   useEffect(() => {
@@ -159,16 +161,30 @@ export default function Navbar() {
               )}
             </div>
 
+            {/* Wishlist */}
+            <Link
+              to="/wishlist"
+              aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} items` : ""}`}
+              className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-bg-tertiary transition-colors"
+            >
+              <Heart size={18} className="text-text-secondary" />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-error text-[10px] font-bold text-white">
+                  {wishlistCount > 9 ? "9+" : wishlistCount}
+                </span>
+              )}
+            </Link>
+
             {/* Cart button */}
             <button
               onClick={openCart}
-              aria-label="Open cart"
+              aria-label={`Open cart${totalItems ? `, ${totalItems} items` : ""}`}
               className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-bg-tertiary transition-colors"
             >
               <ShoppingBag size={18} className="text-text-secondary" />
               {totalItems > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
-                  {totalItems}
+                  {totalItems > 9 ? "9+" : totalItems}
                 </span>
               )}
             </button>
@@ -244,6 +260,16 @@ export default function Navbar() {
                     >
                       <User size={16} />
                       My Profile
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/wishlist"
+                      onClick={() => setMobileOpen(false)}
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-small font-medium text-text-secondary hover:text-text-primary hover:bg-bg-tertiary transition-colors"
+                    >
+                      <Heart size={16} />
+                      Wishlist{wishlistCount > 0 ? ` (${wishlistCount})` : ""}
                     </Link>
                   </li>
                   <li>

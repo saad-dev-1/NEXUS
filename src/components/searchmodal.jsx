@@ -90,9 +90,8 @@ export default function SearchModal({ isOpen, onClose }) {
           const raw = res.data.data?.data || res.data.data || [];
           setResults(adaptProducts(raw));
         })
-        .catch((err) => {
+        .catch(() => {
           if (cancelled) return;
-          console.error("Search failed:", err);
           setResults([]);
         })
         .finally(() => {

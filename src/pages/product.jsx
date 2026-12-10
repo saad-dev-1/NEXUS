@@ -19,6 +19,9 @@ import { useCart, maxQtyFor } from "../context/cartcontext";
 import { siteConfig } from "../data/siteConfig";
 import usePageMeta from "../hooks/usePageMeta";
 import ProductCard from "../components/productcard";
+import WishlistButton from "../components/wishlistbutton";
+import ProductReviews from "../components/productreviews";
+import RecentlyViewed, { recordProductView } from "../components/recentlyviewed";
 
 export default function Product() {
   const { slug } = useParams();
@@ -57,6 +60,7 @@ export default function Product() {
         if (cancelled) return;
         const adapted = adaptProduct(res.data.data);
         setProduct(adapted);
+        recordProductView(adapted);
 
         // Related: same category
         if (adapted?.categorySlug) {
@@ -340,6 +344,7 @@ export default function Product() {
                   {buying && <Loader2 size={16} className="animate-spin" />}
                   Buy Now
                 </button>
+                <WishlistButton product={product} variant="full" className="self-start sm:self-auto" />
               </div>
 
               <div className="flex flex-col gap-2 pt-6 border-t border-border">
@@ -356,6 +361,8 @@ export default function Product() {
           </div>
         </div>
       </section>
+
+      <ProductReviews key={`reviews-${product.id}`} product={product} />
 
       {/* Related Products */}
       {related.length > 0 && (
@@ -388,6 +395,8 @@ export default function Product() {
           </div>
         </section>
       )}
+
+      <RecentlyViewed key={`recent-${product.id}`} excludeId={product.id} />
     </>
   );
 }

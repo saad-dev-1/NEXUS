@@ -1,32 +1,34 @@
 # NEXUS
 
-A dark-themed e-commerce store built with React and Tailwind. Full cart, WhatsApp checkout, and Cash on Delivery support.
+A dark-themed e-commerce store for premium tech accessories in Pakistan, built with React and Tailwind on top of a REST API backend. Cash on Delivery, online payments, accounts, orders and WhatsApp support.
 
 **Live Demo:** https://nexus-store-mu.vercel.app
 
 ## Why I Built This
 
-Got tired of building todo apps. Wanted something with real complexity — cart state, form validation, checkout flow. E-commerce has all of it.
+Got tired of building todo apps. Wanted something with real complexity: cart state, auth, checkout, orders. E-commerce has all of it.
 
-Also, I'm from Pakistan, where most small stores take orders on WhatsApp. So I built the checkout around that instead of a fake credit card form.
+I'm from Pakistan, where most small stores take orders on WhatsApp and most customers pay cash on delivery, so the store is built around that.
 
 ## Features
 
-- Cart with localStorage — survives page refresh
-- WhatsApp checkout with auto-formatted order details
-- Form validation with real rules (no numbers in names, proper phone format)
-- Product search with live filtering
-- Category filters and sorting
-- Image gallery with thumbnails
-- Fully responsive
+- **Shop:** category filters, sorting, search with a full results page, skeleton loading
+- **Product page:** image gallery, stock status, customer reviews with star breakdown, write a review, related and recently viewed products
+- **Cart:** works for guests (saved in the browser) and moves into the account on login; stock-aware quantity limits
+- **Wishlist:** heart any product; guest wishlist syncs to the account on login
+- **Checkout:** saved addresses, Pakistani mobile number validation, city suggestions, coupons, COD / JazzCash / card
+- **Account:** profile, password change, address book (add, edit, delete, default), order history
+- **Orders:** progress timeline, courier tracking info, invoice download, cancel, WhatsApp help
+- Toast notifications, protected account pages, per-page titles, lazy-loaded pages, fully responsive
 
 ## Tech Stack
 
-- React 19 + Vite
+- React 19 + Vite 8
 - Tailwind CSS v3
 - React Router v7
 - Framer Motion
-- Context API + localStorage
+- Axios (REST API with Bearer token auth)
+- Context API (auth, cart, wishlist, toasts)
 - Vercel
 
 ## Run Locally
@@ -35,26 +37,38 @@ Also, I'm from Pakistan, where most small stores take orders on WhatsApp. So I b
 git clone https://github.com/saad-dev-1/nexus-store.git
 cd nexus-store
 npm install
-npm run dev
+```
 
-Project Notes
-Products are in src/data/products.js
+Create a `.env` file pointing at the backend API:
 
-Store info (WhatsApp number, messages) is in src/data/siteConfig.js
+```
+VITE_API_URL=http://localhost:8000/api/v1
+```
 
-Frontend only — no backend, orders go via WhatsApp
+Then:
 
-Dark theme design tokens are in tailwind.config.js
+```bash
+npm run dev     # start the dev server
+npm run lint    # check code
+npm run build   # production build
+```
 
-Contact
+## Project Structure
+
+```
+src/
+  components/   UI pieces (product card, reviews, address form, timeline...)
+  context/      auth, cart, wishlist and toast state
+  pages/        one file per route
+  services/     api.js: every backend endpoint
+  utils/        product adapter, safe redirects
+  data/         siteConfig.js: phone, WhatsApp, shipping rates, announcements
+```
+
+Store info (WhatsApp number, shipping threshold, announcements) lives in `src/data/siteConfig.js`. Design tokens (colors, type scale) are in `tailwind.config.js`.
+
+## Contact
+
 Email: sa1717595@gmail.com
 
-GitHub: @saad-dev-1
-
-Fresh redeploy trigger 2026-10-03 12:57:37
-
-Trigger deploy 13:08:06
-
-Cache bypass trigger 2026-10-03 13:21:25
-
-Auto-deploy test 13:32:55
+GitHub: [saad-dev-1](https://github.com/saad-dev-1)

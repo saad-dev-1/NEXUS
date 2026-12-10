@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ShoppingBag, Star, Check, Loader2 } from "lucide-react";
 import { formatPrice } from "../data/products";
 import { useCart } from "../context/cartcontext";
+import WishlistButton from "./wishlistbutton";
 
 const badgeColors = {
   BESTSELLER: "bg-accent text-white",
@@ -104,8 +105,10 @@ export default function ProductCard({ product }) {
           )
         )}
 
+        <WishlistButton product={product} className="absolute top-2.5 right-2.5 z-20" />
+
         {discount > 0 && !outOfStock && (
-          <span className="absolute top-3 right-3 rounded-full bg-error px-2.5 py-1 text-[10px] font-bold text-white z-10">
+          <span className="absolute bottom-3 right-3 rounded-full bg-error px-2.5 py-1 text-[10px] font-bold text-white z-10">
             -{discount}%
           </span>
         )}

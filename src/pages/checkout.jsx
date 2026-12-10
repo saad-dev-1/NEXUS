@@ -20,12 +20,10 @@ import { formatPrice } from "../data/products";
 import { siteConfig } from "../data/siteConfig";
 import { useToast } from "../context/toastcontext";
 import usePageMeta from "../hooks/usePageMeta";
+import AddressForm, { emptyAddress, validateAddress, toApiAddress } from "../components/addressform";
 
 const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD, shippingCost: SHIPPING_COST } = siteConfig;
 
-// Pakistani mobile: 03XXXXXXXXX, +923XXXXXXXXX or 00923XXXXXXXXX (spaces/dashes allowed)
-const normalizePhone = (v) => v.replace(/[\s-]/g, "");
-const isValidPkPhone = (v) => /^(\+92|0092|0)3\d{9}$/.test(normalizePhone(v));
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -40,18 +38,7 @@ export default function Checkout() {
   const [showNewAddress, setShowNewAddress] = useState(false);
   const [addressLoading, setAddressLoading] = useState(true);
 
-  const [newAddress, setNewAddress] = useState({
-    label: "Home",
-    full_name: user?.name || "",
-    phone: user?.phone || "",
-    address_line_1: "",
-    address_line_2: "",
-    city: "",
-    state: "",
-    postal_code: "",
-    country: "Pakistan",
-    is_default: false,
-  });
+  const [newAddress, setNewAddress] = useState(() => emptyAddress(user));
 
   // ─── Order State ───
   const [paymentMethod, setPaymentMethod] = useState("cod");
@@ -145,14 +132,9 @@ export default function Checkout() {
     }
 
     if (showNewAddress) {
-      const required = ["full_name", "phone", "address_line_1", "city"];
-      const missing = required.find((f) => !newAddress[f]?.trim());
-      if (missing) {
-        setError("Please fill all required address fields");
-        return;
-      }
-      if (!isValidPkPhone(newAddress.phone)) {
-        setError("Please enter a valid mobile number, e.g. 03001234567");
+      const addressError = validateAddress(newAddress);
+      if (addressError) {
+        setError(addressError);
         return;
       }
     }
@@ -170,10 +152,7 @@ export default function Checkout() {
       let addressId = selectedAddressId;
 
       if (showNewAddress) {
-        const addrRes = await addressAPI.create({
-          ...newAddress,
-          phone: normalizePhone(newAddress.phone),
-        });
+        const addrRes = await addressAPI.create(toApiAddress(newAddress));
         const created = addrRes.data.data;
         addressId = created.id;
         setAddresses((prev) => [...prev, created]);
@@ -363,149 +342,7 @@ export default function Checkout() {
 
                   {/* New Address Form */}
                   {showNewAddress && (
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                            Full Name *
-                          </label>
-                          <input
-                            type="text"
-                            value={newAddress.full_name}
-                            autoComplete="name"
-                            onChange={(e) =>
-                              handleAddressChange("full_name", e.target.value)
-                            }
-                            className="w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                            Phone *
-                          </label>
-                          <input
-                            value={newAddress.phone}
-                            type="tel"
-                            inputMode="tel"
-                            autoComplete="tel"
-                            onChange={(e) =>
-                              handleAddressChange("phone", e.target.value)
-                            }
-                            placeholder="03001234567"
-                            className="w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="sm:col-span-1">
-                          <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                            Label
-                          </label>
-                          <select
-                            value={newAddress.label}
-                            onChange={(e) =>
-                              handleAddressChange("label", e.target.value)
-                            }
-                            className="w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
-                          >
-                            <option value="Home">Home</option>
-                            <option value="Office">Office</option>
-                            <option value="Other">Other</option>
-                          </select>
-                        </div>
-                        <div className="sm:col-span-2">
-                          <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                            Address Line 1 *
-                          </label>
-                          <input
-                            type="text"
-                            value={newAddress.address_line_1}
-                            autoComplete="address-line1"
-                            onChange={(e) =>
-                              handleAddressChange("address_line_1", e.target.value)
-                            }
-                            placeholder="House #, Street, Area"
-                            className="w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                          Address Line 2
-                        </label>
-                        <input
-                          type="text"
-                          value={newAddress.address_line_2}
-                          autoComplete="address-line2"
-                          onChange={(e) =>
-                            handleAddressChange("address_line_2", e.target.value)
-                          }
-                          placeholder="Landmark, apartment, etc. (optional)"
-                          className="w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                          <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                            City *
-                          </label>
-                          <input
-                            type="text"
-                            value={newAddress.city}
-                            autoComplete="address-level2"
-                            onChange={(e) =>
-                              handleAddressChange("city", e.target.value)
-                            }
-                            placeholder="Lahore"
-                            className="w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                            State
-                          </label>
-                          <input
-                            type="text"
-                            value={newAddress.state}
-                            onChange={(e) =>
-                              handleAddressChange("state", e.target.value)
-                            }
-                            placeholder="Punjab"
-                            className="w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                            Postal Code
-                          </label>
-                          <input
-                            type="text"
-                            value={newAddress.postal_code}
-                            autoComplete="postal-code"
-                            inputMode="numeric"
-                            onChange={(e) =>
-                              handleAddressChange("postal_code", e.target.value)
-                            }
-                            placeholder="54000"
-                            className="w-full rounded-xl border border-border bg-bg-tertiary px-3 py-2.5 text-small focus:border-accent focus:outline-none"
-                          />
-                        </div>
-                      </div>
-
-                      <label className="flex items-center gap-2 text-small cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={newAddress.is_default}
-                          onChange={(e) =>
-                            handleAddressChange("is_default", e.target.checked)
-                          }
-                        />
-                        Set as default address
-                      </label>
-                    </div>
+                    <AddressForm value={newAddress} onChange={handleAddressChange} idPrefix="checkout" />
                   )}
                 </>
               )}

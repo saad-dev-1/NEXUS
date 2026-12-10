@@ -11,6 +11,7 @@ import ProtectedRoute from "./components/protectedroute";
 import { AuthProvider } from "./context/authcontext";
 import { CartProvider } from "./context/cartcontext";
 import { ToastProvider } from "./context/toastcontext";
+import { WishlistProvider } from "./context/wishlistcontext";
 import Home from "./pages/home";
 
 // Pages other than Home load on demand, so the first visit downloads less.
@@ -28,6 +29,7 @@ const OrderDetail = lazy(() => import("./pages/order-detail"));
 const OrderSuccess = lazy(() => import("./pages/order-success"));
 const OrderFailed = lazy(() => import("./pages/order-failed"));
 const NotFound = lazy(() => import("./pages/notfound"));
+const Wishlist = lazy(() => import("./pages/wishlist"));
 
 function PageLoader() {
   return (
@@ -44,6 +46,7 @@ function App() {
     <ToastProvider>
       <AuthProvider>
         <CartProvider>
+          <WishlistProvider>
           <ScrollToTop />
           <div className="min-h-screen bg-bg-primary flex flex-col">
             <a
@@ -61,6 +64,7 @@ function App() {
                   <Route path="/shop" element={<Shop />} />
                   <Route path="/product/:slug" element={<Product />} />
                   <Route path="/cart" element={<Cart />} />
+                  <Route path="/wishlist" element={<Wishlist />} />
                   <Route path="/checkout" element={protect(<Checkout />)} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
@@ -79,6 +83,7 @@ function App() {
             <CartDrawer />
             <WhatsAppButton />
           </div>
+          </WishlistProvider>
         </CartProvider>
       </AuthProvider>
     </ToastProvider>

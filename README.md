@@ -12,7 +12,7 @@
 
 ### [**Live demo → nexus-store-mu.vercel.app**](https://nexus-store-mu.vercel.app)
 
-<sub>The live demo runs without a backend: browse the full catalog, search, filter, and use the cart and wishlist. Accounts, checkout and the admin panel need the API, so <a href="#run-it-locally">run it locally</a> to try them.</sub>
+<sub>The live demo runs the full store: create an account, place a Cash on Delivery order and download its PDF invoice. Try the coupon <code>WELCOME10</code>.</sub>
 
 </div>
 
@@ -193,7 +193,7 @@ cd frontend && npm run lint && npm run build
 
 ## Deploying
 
-The frontend deploys to Vercel with **Root Directory** set to `frontend`. The backend needs a PHP host with MySQL; see [docs/DEPLOY.md](docs/DEPLOY.md) for a step-by-step Railway setup.
+Both apps run on Vercel: the frontend from `frontend`, and the API from `backend` on the `vercel-php` runtime with a Neon Postgres database. See [docs/DEPLOY.md](docs/DEPLOY.md) for the step-by-step setup and its limits. A host with an always-on PHP server and MySQL works too.
 
 **Demo mode.** A production build with no `VITE_API_URL` runs as a static preview: catalog requests are answered from a bundled snapshot (`frontend/src/demo/catalog.json`), the cart and wishlist work as a guest, and anything that needs the API shows a short notice. Set `VITE_DEMO_MODE=true` to force it in any build.
 

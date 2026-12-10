@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Zap, MessageCircle, Mail, MapPin } from "lucide-react";
 import { siteConfig } from "../data/siteConfig";
-// Real brand icons import kiye hain
+import useNewsletter from "../hooks/useNewsletter";
 import { FaInstagram, FaFacebookF, FaTwitter, FaWhatsapp } from "react-icons/fa";
 
 const footerLinks = {
@@ -16,18 +16,17 @@ const footerLinks = {
   ],
   support: [
     { label: "Contact Us", href: "/contact" },
-    { label: "About NEXUS", href: "/about" },
     { label: "My Orders", href: "/orders" },
+    { label: "My Wishlist", href: "/wishlist" },
     { label: "My Profile", href: "/profile" },
   ],
   company: [
     { label: "About NEXUS", href: "/about" },
-    { label: "Contact", href: "/contact" },
     { label: "Shop All", href: "/shop" },
+    { label: "Cart", href: "/cart" },
   ],
 };
 
-// Ab yahan real icons use ho rahe hain
 const socials = [
   {
     label: "Instagram",
@@ -52,6 +51,8 @@ const socials = [
 ];
 
 export default function Footer() {
+  const newsletter = useNewsletter();
+
   return (
     <footer className="border-t border-border bg-bg-secondary">
       <div className="container-custom py-14 md:py-20">
@@ -178,23 +179,34 @@ export default function Footer() {
             <p className="text-small text-text-secondary mb-4">
               Deals, drops, and early access. Straight to your inbox.
             </p>
-            <div className="flex flex-col gap-2">
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="w-full rounded-full border border-border bg-bg-primary px-4 py-2.5 text-small text-text-primary placeholder:text-text-muted outline-none transition-all duration-300 focus:border-accent focus:ring-1 focus:ring-accent/30"
-              />
-              <button className="btn-accent w-full !py-2.5 text-small">
-                Subscribe
-              </button>
-            </div>
+            {newsletter.status === "done" ? (
+              <p role="status" className="text-small text-success">{newsletter.message}</p>
+            ) : (
+              <form onSubmit={newsletter.submit} className="flex flex-col gap-2">
+                <input
+                  type="email"
+                  required
+                  aria-label="Email address"
+                  value={newsletter.email}
+                  onChange={(e) => newsletter.setEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  className="w-full rounded-full border border-border bg-bg-primary px-4 py-2.5 text-small text-text-primary placeholder:text-text-muted outline-none transition-all duration-300 focus:border-accent focus:ring-1 focus:ring-accent/30"
+                />
+                <button type="submit" disabled={newsletter.status === "sending"} className="btn-accent w-full !py-2.5 text-small disabled:opacity-60">
+                  {newsletter.status === "sending" ? "Subscribing..." : "Subscribe"}
+                </button>
+                {newsletter.status === "error" && (
+                  <p role="alert" className="text-tiny text-error">{newsletter.message}</p>
+                )}
+              </form>
+            )}
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-6 py-6 border-t border-border">
           <div>
             <p className="text-tiny font-semibold uppercase tracking-widest text-text-muted mb-3">
-              Secure Payment Methods
+              Payment
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {siteConfig.payments.map((method) => (

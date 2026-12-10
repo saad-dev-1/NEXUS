@@ -6,35 +6,27 @@ import SectionHeading from "./sectionheading";
 const lookbookItems = [
   {
     id: 1,
-    // Image bilkul wahi hai
     image: "https://images.pexels.com/photos/1649771/pexels-photo-1649771.jpeg?auto=compress&cs=tinysrgb&w=800",
     title: "The Daily Commute",
-    // Link ko backend slug se match kiya hai (Headphones)
-    link: "/product/soundpro-wireless-headphones", 
+    link: "/product/soundpro-wireless-headphones",
   },
   {
     id: 2,
-    // Image bilkul wahi hai
     image: "https://images.pexels.com/photos/4526407/pexels-photo-4526407.jpeg?auto=compress&cs=tinysrgb&w=800",
     title: "Power On The Go",
-    // Link ko backend slug se match kiya hai (Power Bank)
-    link: "/product/voltmax-20000mah-power-bank", 
+    link: "/product/voltmax-20000mah-power-bank",
   },
   {
     id: 3,
-    // Image bilkul wahi hai
     image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=compress&cs=tinysrgb&w=800",
     title: "Late Night Focus",
-    // Link ko backend slug se match kiya hai (LED Strip)
-    link: "/product/smartglow-led-strip", 
+    link: "/product/smartglow-led-strip",
   },
   {
     id: 4,
-    // Image bilkul wahi hai
     image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=compress&cs=tinysrgb&w=800",
     title: "Creator Workspace",
-    // Iska koi specific product nahi tha, isliye Shop page par bhej rahe hain
-    link: "/shop", 
+    link: "/shop?category=desk-setup",
   },
 ];
 
@@ -45,7 +37,7 @@ export default function Lookbook() {
         <SectionHeading
           label="The Lookbook"
           title="Curated for your lifestyle"
-          subtitle="See how our gear fits into your everyday setup. Hover to shop the look."
+          subtitle="See how our gear fits into your everyday setup. Pick a look to shop it."
         />
 
         {/* Strict 4-Column Grid for perfect uniformity */}
@@ -57,7 +49,7 @@ export default function Lookbook() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: item.id * 0.1 }}
-              // aspect-[4/5] rakha hai taake sab ki height/width ek jaisi ho
+              // Fixed 4:5 ratio keeps every card the same size
               className="group relative rounded-3xl overflow-hidden cursor-pointer aspect-[4/5] border border-white/5 hover:border-white/20 transition-all duration-300 shadow-lg shadow-black/50"
             >
               <Link to={item.link} className="block w-full h-full">

@@ -240,7 +240,7 @@ function CartItemRow({ item, onUpdate, onRemove }) {
           </p>
           <Link
             to={`/product/${item.slug || item.id}`}
-            className="text-small font-medium text-text-primary leading-snug line-clamp-2 hover:text-accent transition-colors mb-1"
+            className="text-small font-medium text-text-primary leading-snug line-clamp-2 hover:text-accent-light transition-colors mb-1"
           >
             {item.name}
           </Link>

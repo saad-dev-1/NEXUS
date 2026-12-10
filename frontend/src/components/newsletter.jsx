@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight, Check } from "lucide-react";
+import useNewsletter from "../hooks/useNewsletter";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -8,17 +8,7 @@ const fadeUp = {
 };
 
 export default function Newsletter() {
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!email) return;
-    setSubmitted(true);
-    setEmail("");
-    // Baad mein API call yahan aayegi
-    setTimeout(() => setSubmitted(false), 3000);
-  };
+  const { email, setEmail, status, message, submit } = useNewsletter();
 
   return (
     <section className="section-padding">
@@ -54,13 +44,20 @@ export default function Newsletter() {
           </p>
 
           {/* Inline form */}
-        <form
-  onSubmit={handleSubmit}
-  className="flex flex-col sm:flex-row items-stretch gap-3 max-w-md mx-auto w-full px-4"
->
+          {status === "done" ? (
+            <div role="status" className="mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-success/30 bg-success/10 px-5 py-4 text-left">
+              <Check size={20} className="shrink-0 text-success" aria-hidden="true" />
+              <p className="text-small text-text-primary">{message}</p>
+            </div>
+          ) : (
+          <form
+            onSubmit={submit}
+            className="flex flex-col sm:flex-row items-stretch gap-3 max-w-md mx-auto w-full px-4"
+          >
             <input
               type="email"
               required
+              aria-label="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
@@ -68,17 +65,20 @@ export default function Newsletter() {
             />
             <button
               type="submit"
-              className="btn-accent whitespace-nowrap group"
+              disabled={status === "sending"}
+              className="btn-accent whitespace-nowrap group disabled:opacity-60"
             >
-             {submitted ? "Subscribed ✓" : "Join Free"}
-              {!submitted && (
-                <ArrowRight
-                  size={16}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              )}
+              {status === "sending" ? "Joining..." : "Join Free"}
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </button>
           </form>
+          )}
+          {status === "error" && (
+            <p role="alert" className="text-small text-error mt-3">{message}</p>
+          )}
 
           {/* Disclaimer */}
           <p className="text-tiny text-text-muted mt-5">

@@ -165,7 +165,7 @@ export default function SearchModal({ isOpen, onClose }) {
                           <button
                             key={term}
                             onClick={() => setQuery(term)}
-                            className="rounded-full border border-border bg-bg-tertiary px-4 py-2 text-small text-text-secondary hover:border-accent hover:text-accent hover:bg-accent-soft transition-all duration-200"
+                            className="rounded-full border border-border bg-bg-tertiary px-4 py-2 text-small text-text-secondary hover:border-accent hover:text-accent-light hover:bg-accent-soft transition-all duration-200"
                           >
                             {term}
                           </button>
@@ -216,7 +216,7 @@ export default function SearchModal({ isOpen, onClose }) {
                               <p className="text-tiny uppercase tracking-widest text-text-muted mb-0.5">
                                 {product.brand}
                               </p>
-                              <p className="text-small font-medium text-text-primary truncate group-hover:text-accent transition-colors">
+                              <p className="text-small font-medium text-text-primary truncate group-hover:text-accent-light transition-colors">
                                 {product.name}
                               </p>
                             </div>

@@ -86,6 +86,10 @@ export const wishlistAPI = {
   remove: (productId) => api.delete(`/wishlist/${productId}`),
 };
 
+export const newsletterAPI = {
+  subscribe: (email) => api.post('/newsletter', { email }),
+};
+
 export const reviewAPI = {
   create: (data) => api.post('/reviews', data),
   myReviews: () => api.get('/my-reviews'),

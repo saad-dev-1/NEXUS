@@ -58,22 +58,22 @@ export default function WhyNx() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
         >
           {features.map((feature) => (
             <motion.div
               key={feature.title}
               variants={fadeUp}
-              className="group rounded-2xl border border-border bg-bg-tertiary p-6 transition-all duration-300 ease-smooth hover:border-border-hover hover:bg-bg-elevated"
+              className="group rounded-2xl border border-border bg-bg-tertiary p-4 sm:p-6 transition-all duration-300 ease-smooth hover:border-border-hover hover:bg-bg-elevated"
             >
               <div
-                className={`flex h-14 w-14 items-center justify-center rounded-xl ${feature.accentBg} mb-5 transition-transform duration-300 group-hover:scale-110`}
+                className={`flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-xl ${feature.accentBg} mb-4 sm:mb-5 transition-transform duration-300 group-hover:scale-110`}
               >
                 <feature.icon size={24} className={feature.accent} strokeWidth={1.8} />
               </div>
 
-              <h3 className="text-h4 font-semibold mb-2">{feature.title}</h3>
-              <p className="text-small text-text-secondary leading-relaxed">
+              <h3 className="text-base sm:text-h4 font-semibold mb-1.5 sm:mb-2">{feature.title}</h3>
+              <p className="text-[13px] sm:text-small text-text-secondary leading-relaxed">
                 {feature.description}
               </p>
             </motion.div>

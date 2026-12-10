@@ -43,6 +43,7 @@ Most small stores in Pakistan take orders on WhatsApp and get paid in cash at th
 - **Wishlist**: heart any product; a guest wishlist syncs to the account on login
 - **Checkout**: saved address book, Pakistani mobile validation, city suggestions, coupon codes, free delivery above Rs. 2,999
 - **Orders**: order history, progress timeline, cancel while pending, PDF invoice download, WhatsApp help with the order number
+- **Newsletter**: sign up from the home page or footer and get a real 10% welcome coupon
 - Fully responsive, keyboard accessible, respects reduced motion, lazy-loaded pages, SEO meta and product structured data
 
 **Under the hood (backend)**
@@ -52,7 +53,7 @@ Most small stores in Pakistan take orders on WhatsApp and get paid in cash at th
 - Coupons with percentage or fixed discounts, minimum order, maximum discount, usage limits and expiry
 - One review per customer per product, marked "verified purchase" when they received it
 - Rate limits on login, registration and ordering; customers can only see their own orders
-- Idempotent catalog seeder, 15 feature tests, Pint code style and GitHub Actions for both apps
+- Idempotent catalog seeder, 20 feature and unit tests, Pint code style and GitHub Actions for both apps
 
 ## Tech stack
 
@@ -76,34 +77,97 @@ NEXUS/
 
 ## Run it locally
 
-**Backend** (PHP 8.3, Composer, MySQL):
+You run two apps side by side: the **backend** (Laravel API on port 8000) and the **frontend** (React on port 5173). The frontend gets all its products, carts and orders from the backend.
+
+### 1. What you need
+
+| Tool | Version | Check with |
+|---|---|---|
+| PHP | 8.2 or newer (8.3 recommended) | `php -v` |
+| Composer | 2.x | `composer -V` |
+| MySQL | 8.x (MariaDB 10.6+ also works) | `mysql --version` |
+| Node.js | 20 or newer | `node -v` |
+| Git | any | `git --version` |
+
+**On Windows**, the easiest way to get PHP, Composer and MySQL is [Laragon](https://laragon.org/download/) (or XAMPP). Install it, press **Start All**, and use the Laragon terminal for the commands below. Node.js comes from [nodejs.org](https://nodejs.org).
+
+**On macOS**: `brew install php composer mysql node` then `brew services start mysql`.
+
+### 2. Get the code
+
+```bash
+git clone https://github.com/saad-dev-1/NEXUS.git
+cd NEXUS
+```
+
+### 3. Start the backend
+
+Create an empty database called `nexus_db` first (Laragon: **Database** button → HeidiSQL → right-click → Create new → Database; or run `mysql -u root -e "CREATE DATABASE nexus_db"`).
 
 ```bash
 cd backend
 composer install
-cp .env.example .env        # set your DB credentials
+cp .env.example .env          # Windows CMD: copy .env.example .env
 php artisan key:generate
-php artisan migrate --seed  # 6 categories, 20 products, 2 coupons
-php artisan serve           # http://localhost:8000
 ```
 
-**Frontend** (Node 20+):
+Open `backend/.env` and check the database lines. The defaults match Laragon and XAMPP (user `root`, no password):
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nexus_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Then create the tables, load the 20 products and start the server:
+
+```bash
+php artisan migrate --seed    # 6 categories, 20 products, 2 coupons
+php artisan serve             # → http://localhost:8000
+```
+
+Check it works: open <http://localhost:8000/api/v1/products> in the browser. You should see JSON with the products.
+
+### 4. Start the frontend
+
+Open a **second terminal** (keep the backend running in the first one):
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env        # VITE_API_URL=http://localhost:8000/api/v1
-npm run dev                 # http://localhost:5173
+cp .env.example .env          # Windows CMD: copy .env.example .env
+npm run dev                   # → http://localhost:5173
 ```
 
-Try the coupons `WELCOME10` (10% off above Rs. 1,000) and `FLAT500` (Rs. 500 off above Rs. 3,000).
+`frontend/.env` holds one line, the address of the backend:
 
-**Tests**
+```env
+VITE_API_URL=http://localhost:8000/api/v1
+```
+
+Open <http://localhost:5173>. Create an account, add products to the cart and place a Cash on Delivery order. Try the coupons `WELCOME10` (10% off above Rs. 1,000) and `FLAT500` (Rs. 500 off above Rs. 3,000).
+
+### 5. Run the tests
 
 ```bash
-cd backend && php artisan test
+cd backend && php artisan test               # 20 tests, uses an in-memory SQLite database
 cd frontend && npm run lint && npm run build
 ```
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The shop shows no products | The backend is not running, or `VITE_API_URL` is wrong. Start `php artisan serve` and restart `npm run dev` after changing `.env`. |
+| `SQLSTATE[HY000] [1049] Unknown database 'nexus_db'` | Create the `nexus_db` database (step 3). |
+| `SQLSTATE[HY000] [2002]` / connection refused | MySQL is not running. In Laragon press **Start All**. |
+| `could not find driver` | Enable `pdo_mysql` (and `pdo_sqlite` for tests) in your `php.ini`. Laragon has them on by default. |
+| Product images don't load | Images are served by the backend from `backend/public/images`, so the backend must be running on the URL in `APP_URL`. |
+| Port 8000 or 5173 is busy | `php artisan serve --port=8001` and update `VITE_API_URL`; or `npm run dev -- --port 5174`. |
+| Reset all data | `php artisan migrate:fresh --seed` (deletes everything and reloads the catalog). |
 
 ## API overview
 
@@ -115,6 +179,7 @@ cd frontend && npm run lint && npm run build
 | Checkout | `POST /coupons/validate`, `GET/POST/PUT/DELETE /addresses`, `POST /orders` |
 | Orders | `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel`, `GET /orders/{id}/track`, `GET /orders/{id}/invoice` |
 | Customer | `GET /wishlist`, `POST /wishlist/toggle`, `POST /reviews`, `GET /my-reviews` |
+| Marketing | `POST /newsletter` (returns the welcome coupon) |
 
 ## Want a store like this?
 

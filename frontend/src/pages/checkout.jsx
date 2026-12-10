@@ -268,7 +268,7 @@ export default function Checkout() {
                 {addresses.length > 0 && (
                   <button
                     onClick={() => setShowNewAddress(!showNewAddress)}
-                    className="flex items-center gap-1 text-tiny text-accent hover:underline font-medium"
+                    className="flex items-center gap-1 text-tiny text-accent-light hover:underline font-medium"
                   >
                     {showNewAddress ? (
                       <>

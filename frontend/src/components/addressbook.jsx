@@ -123,7 +123,7 @@ export default function AddressBook() {
           Saved Addresses
         </h2>
         {editing === null && !loading && !loadFailed && (
-          <button onClick={openNew} className="flex items-center gap-1.5 text-small font-medium text-accent hover:underline">
+          <button onClick={openNew} className="flex items-center gap-1.5 text-small font-medium text-accent-light hover:underline">
             <Plus size={14} aria-hidden="true" /> Add address
           </button>
         )}

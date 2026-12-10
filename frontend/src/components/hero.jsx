@@ -84,7 +84,7 @@ export default function Hero() {
               </Link>
               <Link 
                 to="/shop" 
-                className="group inline-flex items-center justify-center gap-2 rounded-full border border-border/80 bg-bg-secondary/30 px-7 py-3.5 text-small font-semibold text-text-primary transition-all duration-300 hover:border-accent hover:bg-accent/5 hover:text-accent"
+                className="group inline-flex items-center justify-center gap-2 rounded-full border border-border/80 bg-bg-secondary/30 px-7 py-3.5 text-small font-semibold text-text-primary transition-all duration-300 hover:border-accent hover:bg-accent/5 hover:text-accent-light"
               >
                 Explore Categories
               </Link>
@@ -127,7 +127,7 @@ export default function Hero() {
                   className="group block h-full rounded-3xl border border-border overflow-hidden relative shadow-2xl shadow-black/50"
                 >
                   <img
-                    src="https://images.pexels.com/photos/3394650/pexels-photo-3394650.jpeg?auto=compress&cs=tinysrgb&w=800"
+                    src="/images/hero/hero-audio.jpg"
                     alt="Audio Collection"
                     fetchPriority="high"
                     decoding="async"
@@ -137,7 +137,7 @@ export default function Hero() {
                   <div className="absolute inset-0 bg-black/20" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-5 z-10 transition-transform duration-300 group-hover:-translate-y-1">
-                    <p className="text-tiny font-semibold uppercase tracking-widest text-accent mb-1">
+                    <p className="text-tiny font-semibold uppercase tracking-widest text-accent-light mb-1">
                       Featured
                     </p>
                     <p className="text-h4 font-bold text-white">Audio Collection</p>
@@ -166,13 +166,13 @@ export default function Hero() {
                 </Link>
               </motion.div>
 
-              {/* 100% badge — depth & subtle border added */}
+              {/* 100% original badge */}
               <motion.div
                 variants={fadeUp}
                 className="col-span-5 row-span-3 rounded-3xl border border-accent/20 bg-bg-tertiary/80 backdrop-blur-md p-4 flex flex-col justify-center relative overflow-hidden group shadow-lg shadow-black/40"
               >
                 <div className="absolute -top-6 -right-6 h-20 w-20 rounded-full bg-accent/20 blur-2xl transition-all duration-500 group-hover:bg-accent/40" />
-                <p className="text-h3 font-bold text-accent relative leading-none drop-shadow-md">
+                <p className="text-2xl sm:text-h3 font-bold text-accent-light relative leading-none drop-shadow-md">
                   100%
                 </p>
                 <p className="text-tiny text-text-secondary mt-1 relative font-medium">
@@ -187,7 +187,7 @@ export default function Hero() {
                   className="group block h-full rounded-3xl border border-border overflow-hidden relative shadow-2xl shadow-black/50"
                 >
                   <img
-                    src="https://images.pexels.com/photos/4219862/pexels-photo-4219862.jpeg?auto=compress&cs=tinysrgb&w=800"
+                    src="/images/hero/hero-protection.jpg"
                     alt="Protection Range"
                     decoding="async"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -200,13 +200,13 @@ export default function Hero() {
                 </Link>
               </motion.div>
 
-              {/* 1 Year badge — color changed to Amber/Gold & depth added */}
+              {/* 1-year warranty badge */}
               <motion.div
                 variants={fadeUp}
                 className="col-span-5 row-span-5 rounded-3xl border border-amber-400/20 bg-bg-tertiary/80 backdrop-blur-md p-4 flex flex-col justify-center relative overflow-hidden group shadow-lg shadow-black/40"
               >
                 <div className="absolute -bottom-6 -right-6 h-20 w-20 rounded-full bg-amber-400/20 blur-2xl transition-all duration-500 group-hover:bg-amber-400/40" />
-                <p className="text-h3 font-bold text-amber-400 relative leading-none drop-shadow-md">
+                <p className="text-2xl sm:text-h3 font-bold text-amber-400 relative leading-none drop-shadow-md">
                   1 Year
                 </p>
                 <p className="text-tiny text-text-secondary mt-1 relative font-medium">

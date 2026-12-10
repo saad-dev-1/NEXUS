@@ -131,7 +131,7 @@ export default function Product() {
     return (
       <section className="section-padding">
         <div className="container-custom text-center py-20">
-          <p className="text-tiny font-semibold uppercase tracking-widest text-accent mb-4">
+          <p className="text-tiny font-semibold uppercase tracking-widest text-accent-light mb-4">
             Product Not Found
           </p>
           <h1 className="display-title mb-4">

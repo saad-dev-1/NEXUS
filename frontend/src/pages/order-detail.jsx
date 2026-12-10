@@ -179,7 +179,7 @@ export default function OrderDetail() {
               </div>
 
               <div className="flex gap-2 flex-wrap">
-                <span className="rounded-full bg-accent/15 text-accent px-3 py-1.5 text-tiny font-bold uppercase tracking-wider">
+                <span className="rounded-full bg-accent/15 text-accent-light px-3 py-1.5 text-tiny font-bold uppercase tracking-wider">
                   {order.status}
                 </span>
                 <span

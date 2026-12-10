@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <section className="section-padding">
       <div className="container-custom text-center py-20">
-        <p className="text-tiny font-semibold uppercase tracking-widest text-accent mb-4">
+        <p className="text-tiny font-semibold uppercase tracking-widest text-accent-light mb-4">
           404 Error
         </p>
         <h1 className="text-5xl md:text-7xl font-extrabold tracking-[-0.04em] mb-4">

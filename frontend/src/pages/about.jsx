@@ -63,7 +63,7 @@ export default function About() {
           }}
         />
 
-        <div className="container-custom py-16 md:py-24">
+        <div className="container-custom py-16 md:py-24 grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center">
           <motion.div
             variants={stagger}
             initial="hidden"
@@ -101,6 +101,25 @@ export default function About() {
               like a friend. Just great gear, delivered fast, all over
               Pakistan.
             </motion.p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
+            className="relative"
+          >
+            <div className="overflow-hidden rounded-3xl border border-border shadow-card">
+              <img
+                src="/images/categories/category-desk-setup.jpg"
+                alt="A clean desk setup with NEXUS accessories"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+            <div className="absolute -bottom-5 left-5 sm:-left-5 rounded-2xl border border-border bg-bg-tertiary/90 backdrop-blur-md px-5 py-4 shadow-card">
+              <p className="text-h4 font-bold text-accent-light leading-none">20+</p>
+              <p className="text-tiny text-text-secondary mt-1">Products, 6 categories</p>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -154,7 +173,7 @@ export default function About() {
               <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 z-10">
                 <div className="inline-flex items-center gap-2 mb-3">
                   <Sparkles size={14} className="text-accent" />
-                  <p className="text-tiny font-semibold uppercase tracking-widest text-accent">
+                  <p className="text-tiny font-semibold uppercase tracking-widest text-accent-light">
                     Est. 2024
                   </p>
                 </div>

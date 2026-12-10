@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\OrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,10 +22,11 @@ Route::controller(CatalogController::class)->group(function () {
     Route::get('/products/{slug}/reviews', 'reviews');
 });
 
-// ── Auth (rate limited against password guessing) ──
+// ── Auth and newsletter (rate limited against abuse) ──
 Route::middleware('throttle:auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/newsletter', [NewsletterController::class, 'subscribe']);
 });
 
 // ── Logged-in customer ──

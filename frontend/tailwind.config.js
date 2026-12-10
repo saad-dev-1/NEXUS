@@ -15,12 +15,13 @@ export default {
         text: {
           primary: "#FFFFFF",
           secondary: "#A1A1A1",
-          muted: "#666666",
+          muted: "#8A8A8A",
         },
         // Accent (Electric Blue)
         accent: {
           DEFAULT: "#0066FF",
           hover: "#0052CC",
+          light: "#4D94FF",
           soft: "rgba(0, 102, 255, 0.1)",
         },
         // Borders

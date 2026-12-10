@@ -25,7 +25,7 @@ export const siteConfig = {
   },
 
   // Payment methods (displayed in footer)
-  payments: ["COD", "JazzCash", "EasyPaisa", "Bank Transfer"],
+  payments: ["Cash on Delivery", "JazzCash · soon", "Cards · soon"],
 
   // Shipping
   freeShippingThreshold: 2999,

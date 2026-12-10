@@ -26,6 +26,9 @@
 
   body {
     @apply bg-bg-primary text-text-primary;
+    /* Soft blue glow at the top of every page */
+    background-image: radial-gradient(ellipse 90% 520px at 50% -120px, rgba(0, 102, 255, 0.12), transparent 70%);
+    background-repeat: no-repeat;
     font-family: 'Geist', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
     width: 100%;
@@ -141,7 +144,7 @@
   }
 
   .section-label {
-    @apply text-tiny font-semibold uppercase text-accent tracking-widest;
+    @apply text-tiny font-semibold uppercase text-accent-light tracking-widest;
   }
 
   /* Type scale: use these instead of repeating text-3xl/tracking combos */

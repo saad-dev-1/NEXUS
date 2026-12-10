@@ -21,6 +21,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => EnsureAdmin::class]);
+
+        // Vercel's edge terminates HTTPS and sets X-Forwarded-* itself (overwriting any
+        // a client sent), so trust it there: URLs come out as https and IPs are real.
+        if (getenv('VERCEL')) {
+            $middleware->trustProxies(at: '*');
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // API errors use the same { success, message, errors } shape as normal responses.

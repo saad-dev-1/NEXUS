@@ -11,5 +11,5 @@
       "maxDuration": 30
     }
   },
-  "routes": [{ "src": "/(.*)", "dest": "/api/index.php" }]
+  "routes": [{ "handle": "filesystem" }, { "src": "/(.*)", "dest": "/api/index.php" }]
 }

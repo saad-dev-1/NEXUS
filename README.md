@@ -12,7 +12,7 @@
 
 ### [**Live demo → nexus-store-mu.vercel.app**](https://nexus-store-mu.vercel.app)
 
-<sub>The live demo runs the full store: create an account, place a Cash on Delivery order and download its PDF invoice. Try the coupon <code>WELCOME10</code>.</sub>
+<sub>The live demo runs the full store: create an account, place a Cash on Delivery order and download its PDF invoice. Try the coupon <code>WELCOME10</code>. To see the admin panel, press <b>Try the admin demo</b> on the login page: a read-only store admin with two weeks of sample orders.</sub>
 
 </div>
 
@@ -62,6 +62,7 @@ Most small stores in Pakistan take orders on WhatsApp and get paid in cash at th
 - **Dashboard**: revenue, orders waiting to be confirmed, customers, a 14-day revenue chart, low-stock alerts and recent orders
 - **Orders**: filter by status, search by order number, name or phone, and move orders through confirmed → shipped → delivered (or cancel, which puts the stock back). Delivered COD orders are marked paid.
 - **Products**: add, edit and delete products, set sale prices, stock and featured status, and upload images
+- **Admin demo** (`DEMO_ENABLED=true`): one click on the login page opens a read-only admin with a two-hour token. It sees only sample orders and customers, never what real visitors typed at checkout, and its sample orders rebuild themselves once a day so the dashboard stays current.
 
 **Under the hood (backend)**
 - REST API under `/api/v1` with Laravel Sanctum token auth and one consistent JSON shape: `{ success, message, data }`

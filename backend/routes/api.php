@@ -27,13 +27,14 @@ Route::controller(CatalogController::class)->group(function () {
 Route::middleware('throttle:auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/demo/admin', [AuthController::class, 'demoAdmin']);
     Route::post('/newsletter', [NewsletterController::class, 'subscribe']);
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
 // ── Store admin ──
-Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'demo.readonly', 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', Admin\DashboardController::class);
     Route::get('/products', [Admin\ProductController::class, 'index']);
     Route::post('/products', [Admin\ProductController::class, 'store']);
@@ -46,7 +47,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
 });
 
 // ── Logged-in customer ──
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'demo.readonly'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);

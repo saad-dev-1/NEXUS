@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DemoReadOnly;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -20,7 +21,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['admin' => EnsureAdmin::class]);
+        $middleware->alias(['admin' => EnsureAdmin::class, 'demo.readonly' => DemoReadOnly::class]);
 
         // Vercel's edge terminates HTTPS and sets X-Forwarded-* itself (overwriting any
         // a client sent), so trust it there: URLs come out as https and IPs are real.

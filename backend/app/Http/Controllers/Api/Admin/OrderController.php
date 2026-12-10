@@ -25,7 +25,7 @@ class OrderController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $orders = Order::with(self::RELATIONS)
+        $orders = Order::visibleTo($request->user())->with(self::RELATIONS)
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->query('search'), fn ($q, $s) => $q->where(fn ($q) => $q
                 ->whereLike('order_number', "%{$s}%")
@@ -40,13 +40,16 @@ class OrderController extends Controller
         ]);
     }
 
-    public function show(Order $order): JsonResponse
+    public function show(Request $request, Order $order): JsonResponse
     {
+        $this->ensureVisible($request, $order);
+
         return $this->ok(new OrderResource($order->load(self::RELATIONS)));
     }
 
     public function updateStatus(Request $request, Order $order): JsonResponse
     {
+        $this->ensureVisible($request, $order);
         $data = $request->validate(['status' => ['required', Rule::in(array_keys(self::NEXT))]]);
         $status = $data['status'];
 
@@ -71,5 +74,11 @@ class OrderController extends Controller
         });
 
         return $this->ok(new OrderResource($order->fresh()->load(self::RELATIONS)), "Order marked {$status}");
+    }
+
+    /** A demo admin gets a plain 404 for any order that is not sample data. */
+    private function ensureVisible(Request $request, Order $order): void
+    {
+        abort_unless(Order::visibleTo($request->user())->whereKey($order->id)->exists(), 404);
     }
 }

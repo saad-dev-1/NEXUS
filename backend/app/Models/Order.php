@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -45,6 +46,17 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Orders an admin may see. The demo admin sees only the sample orders, never the
+     * names, phones and addresses that real visitors typed at checkout.
+     */
+    public function scopeVisibleTo(Builder $query, User $admin): Builder
+    {
+        return $admin->is_demo
+            ? $query->whereHas('user', fn ($u) => $u->where('is_demo', true))
+            : $query;
     }
 
     public function coupon(): BelongsTo

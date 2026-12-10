@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\DemoStore;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,21 @@ class AuthController extends Controller
             'user' => new UserResource($user),
             'token' => $user->createToken('web')->plainTextToken,
         ], 'Logged in');
+    }
+
+    /** One click into the read-only admin demo, with a token that expires in two hours. */
+    public function demoAdmin(DemoStore $demo): JsonResponse
+    {
+        abort_unless(config('shop.demo_enabled'), 404);
+
+        $demo->refreshIfStale();
+        $admin = $demo->admin();
+        $admin->tokens()->where('expires_at', '<', now())->delete();
+
+        return $this->ok([
+            'user' => new UserResource($admin),
+            'token' => $admin->createToken('demo', ['*'], now()->addHours(2))->plainTextToken,
+        ], 'Welcome to the NEXUS admin demo');
     }
 
     public function logout(Request $request): JsonResponse

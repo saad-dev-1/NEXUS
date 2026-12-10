@@ -35,6 +35,7 @@ Vercel has no always-on PHP server, so the API runs as one serverless function:
    | `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | `database` / `array` / `sync` |
    | `MAIL_MAILER` | `log`, or `smtp` with your mail provider's settings |
    | `LOG_CHANNEL` / `LOG_LEVEL` | `stderr` / `warning` |
+   | `DEMO_ENABLED` | `true` to offer the read-only admin demo on the login page |
    | `APP_CONFIG_CACHE`, `APP_EVENTS_CACHE`, `APP_PACKAGES_CACHE`, `APP_ROUTES_CACHE`, `APP_SERVICES_CACHE` | `/tmp/config.php`, `/tmp/events.php`, `/tmp/packages.php`, `/tmp/routes.php`, `/tmp/services.php` |
 
 4. **Create the tables and the catalog** once, from your machine. PHP needs the `pdo_pgsql` extension; on Laragon add `-d extension=pdo_pgsql`. The variables you set on the command line take priority over your local `.env`:

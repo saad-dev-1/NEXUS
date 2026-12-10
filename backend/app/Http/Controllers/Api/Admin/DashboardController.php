@@ -8,14 +8,17 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        $paid = Order::where('status', '!=', 'cancelled');
+        $admin = $request->user();
+        $orders = fn () => Order::visibleTo($admin);
+        $paid = $orders()->where('status', '!=', 'cancelled');
 
-        $revenueByDay = Order::where('status', '!=', 'cancelled')
+        $revenueByDay = $orders()->where('status', '!=', 'cancelled')
             ->where('created_at', '>=', now()->subDays(13)->startOfDay())
             ->get(['total', 'created_at'])
             ->groupBy(fn ($o) => $o->created_at->toDateString())
@@ -29,15 +32,15 @@ class DashboardController extends Controller
 
         return $this->ok([
             'revenue' => (float) (clone $paid)->sum('total'),
-            'orders' => Order::count(),
-            'pending_orders' => Order::where('status', 'pending')->count(),
-            'customers' => User::where('is_admin', false)->count(),
+            'orders' => $orders()->count(),
+            'pending_orders' => $orders()->where('status', 'pending')->count(),
+            'customers' => User::where('is_admin', false)->when($admin->is_demo, fn ($q) => $q->where('is_demo', true))->count(),
             'products' => Product::count(),
-            'orders_by_status' => Order::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'orders_by_status' => $orders()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'revenue_last_14_days' => $days,
             'low_stock' => Product::where('manage_stock', true)->where('stock_quantity', '<=', 5)
                 ->orderBy('stock_quantity')->limit(6)->get(['id', 'name', 'slug', 'stock_quantity']),
-            'recent_orders' => OrderResource::collection(Order::with(['items.product', 'coupon', 'payment', 'shipment'])->latest()->limit(6)->get()),
+            'recent_orders' => OrderResource::collection($orders()->with(['items.product', 'coupon', 'payment', 'shipment'])->latest()->limit(6)->get()),
         ]);
     }
 }

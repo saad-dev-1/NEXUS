@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { LayoutDashboard, Package, ShoppingBag } from "lucide-react";
+import { Eye, LayoutDashboard, Package, ShoppingBag } from "lucide-react";
+import { useAuth } from "../../context/authcontext";
 
 const tabs = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -8,6 +9,8 @@ const tabs = [
 ];
 
 export default function AdminLayout() {
+  const { user } = useAuth();
+
   return (
     <section className="section-padding !pt-8">
       <div className="container-custom">
@@ -34,6 +37,15 @@ export default function AdminLayout() {
             ))}
           </nav>
         </div>
+        {user?.is_demo && (
+          <div role="note" className="mb-6 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent/10 p-4">
+            <Eye size={18} className="mt-0.5 shrink-0 text-accent-light" aria-hidden="true" />
+            <p className="text-small text-text-secondary">
+              <span className="font-semibold text-text-primary">Read-only admin demo.</span> The orders and customers here are
+              sample data. Look around freely: saving, deleting and status changes are turned off.
+            </p>
+          </div>
+        )}
         <Outlet />
       </div>
     </section>

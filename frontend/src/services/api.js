@@ -45,6 +45,7 @@ export default api;
 export const authAPI = {
   register: (data) => api.post('/register', data),
   login: (data) => api.post('/login', data),
+  demoAdmin: () => api.post('/demo/admin'),
   logout: () => api.post('/logout'),
   profile: () => api.get('/profile'),
   updateProfile: (data) => api.put('/profile', data),

@@ -57,6 +57,12 @@ export function AuthProvider({ children }) {
     return startSession(res.data.data);
   };
 
+  // One click into the read-only admin demo.
+  const demoAdmin = async () => {
+    const res = await authAPI.demoAdmin();
+    return startSession(res.data.data);
+  };
+
   const register = async (name, email, password, passwordConfirmation) => {
     const res = await authAPI.register({
       name,
@@ -88,6 +94,7 @@ export function AuthProvider({ children }) {
     loading: false,
     isAuthenticated: !!user,
     login,
+    demoAdmin,
     register,
     logout,
     updateUser,

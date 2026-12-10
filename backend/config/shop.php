@@ -15,4 +15,7 @@ return [
 
     // Publish reviews immediately (true) or wait for an admin (false).
     'auto_approve_reviews' => (bool) env('SHOP_AUTO_APPROVE_REVIEWS', true),
+
+    // Offer the one-click, read-only admin demo (POST /demo/admin).
+    'demo_enabled' => (bool) env('DEMO_ENABLED', false),
 ];

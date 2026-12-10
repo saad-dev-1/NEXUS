@@ -24,6 +24,7 @@ class ProductResource extends JsonResource
             'stock_quantity' => $this->stock_quantity,
             'in_stock' => $this->isInStock(),
             'is_featured' => $this->is_featured,
+            'is_active' => (bool) $this->is_active,
             'average_rating' => $this->average_rating !== null ? round((float) $this->average_rating, 1) : 0,
             'approved_reviews_count' => (int) ($this->approved_reviews_count ?? 0),
             'category' => new CategoryResource($this->whenLoaded('category')),

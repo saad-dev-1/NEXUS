@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CatalogSeeder::class,
             CouponSeeder::class,
+            AdminSeeder::class,
         ]);
     }
 }

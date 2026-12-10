@@ -9,6 +9,7 @@ import WhatsAppButton from "./components/whatsappbutton";
 import CartDrawer from "./components/cartdrawer";
 import ScrollToTop from "./components/ScrollToTop";
 import ProtectedRoute from "./components/protectedroute";
+import AdminRoute from "./components/adminroute";
 import { AuthProvider } from "./context/authcontext";
 import { CartProvider } from "./context/cartcontext";
 import { ToastProvider } from "./context/toastcontext";
@@ -30,6 +31,12 @@ const OrderDetail = lazy(() => import("./pages/order-detail"));
 const OrderSuccess = lazy(() => import("./pages/order-success"));
 const OrderFailed = lazy(() => import("./pages/order-failed"));
 const NotFound = lazy(() => import("./pages/notfound"));
+const ForgotPassword = lazy(() => import("./pages/forgotpassword"));
+const ResetPassword = lazy(() => import("./pages/resetpassword"));
+const AdminLayout = lazy(() => import("./pages/admin/adminlayout"));
+const AdminDashboard = lazy(() => import("./pages/admin/admindashboard"));
+const AdminOrders = lazy(() => import("./pages/admin/adminorders"));
+const AdminProducts = lazy(() => import("./pages/admin/adminproducts"));
 const Wishlist = lazy(() => import("./pages/wishlist"));
 
 function PageLoader() {
@@ -72,6 +79,13 @@ function App() {
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+                    <Route index element={<AdminDashboard />} />
+                    <Route path="orders" element={<AdminOrders />} />
+                    <Route path="products" element={<AdminProducts />} />
+                  </Route>
                   <Route path="/profile" element={protect(<Profile />)} />
                   <Route path="/orders" element={protect(<Orders />)} />
                   <Route path="/orders/:id" element={protect(<OrderDetail />)} />

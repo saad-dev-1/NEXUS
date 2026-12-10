@@ -39,6 +39,21 @@ export const authAPI = {
   logout: () => api.post('/logout'),
   profile: () => api.get('/profile'),
   updateProfile: (data) => api.put('/profile', data),
+  forgotPassword: (email) => api.post('/forgot-password', { email }),
+  resetPassword: (data) => api.post('/reset-password', data),
+};
+
+export const adminAPI = {
+  dashboard: () => api.get('/admin/dashboard'),
+  products: (params) => api.get('/admin/products', { params }),
+  // multipart so an image can be attached; update is a POST for the same reason
+  saveProduct: (id, formData) =>
+    api.post(id ? `/admin/products/${id}` : '/admin/products', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+  deleteProduct: (id) => api.delete(`/admin/products/${id}`),
+  orders: (params) => api.get('/admin/orders', { params }),
+  updateOrderStatus: (id, status) => api.patch(`/admin/orders/${id}/status`, { status }),
 };
 
 export const productAPI = {

@@ -34,6 +34,14 @@ Most small stores in Pakistan take orders on WhatsApp and get paid in cash at th
   <img src="docs/screenshots/mobile-product.png" width="30%" alt="Product on mobile" />
 </p>
 
+**Admin panel**
+
+![Admin dashboard with revenue chart and low-stock alerts](docs/screenshots/admin-dashboard.png)
+
+| Orders | Products |
+| --- | --- |
+| ![Order management](docs/screenshots/admin-orders.png) | ![Product management](docs/screenshots/admin-products.png) |
+
 ## Features
 
 **For shoppers**
@@ -43,8 +51,15 @@ Most small stores in Pakistan take orders on WhatsApp and get paid in cash at th
 - **Wishlist**: heart any product; a guest wishlist syncs to the account on login
 - **Checkout**: saved address book, Pakistani mobile validation, city suggestions, coupon codes, free delivery above Rs. 2,999
 - **Orders**: order history, progress timeline, cancel while pending, PDF invoice download, WhatsApp help with the order number
+- **Accounts**: sign up, log in, edit profile, change password, and reset a forgotten password by email
+- **Emails**: order confirmation with the full receipt and a tracking link
 - **Newsletter**: sign up from the home page or footer and get a real 10% welcome coupon
 - Fully responsive, keyboard accessible, respects reduced motion, lazy-loaded pages, SEO meta and product structured data
+
+**For the store owner (admin panel at `/admin`)**
+- **Dashboard**: revenue, orders waiting to be confirmed, customers, a 14-day revenue chart, low-stock alerts and recent orders
+- **Orders**: filter by status, search by order number, name or phone, and move orders through confirmed → shipped → delivered (or cancel, which puts the stock back). Delivered COD orders are marked paid.
+- **Products**: add, edit and delete products, set sale prices, stock and featured status, and upload images
 
 **Under the hood (backend)**
 - REST API under `/api/v1` with Laravel Sanctum token auth and one consistent JSON shape: `{ success, message, data }`
@@ -53,7 +68,8 @@ Most small stores in Pakistan take orders on WhatsApp and get paid in cash at th
 - Coupons with percentage or fixed discounts, minimum order, maximum discount, usage limits and expiry
 - One review per customer per product, marked "verified purchase" when they received it
 - Rate limits on login, registration and ordering; customers can only see their own orders
-- Idempotent catalog seeder, 20 feature and unit tests, Pint code style and GitHub Actions for both apps
+- Admin routes behind an `is_admin` check; password reset links that expire and log out other sessions
+- Idempotent seeders, 27 feature and unit tests, Pint code style and GitHub Actions for both apps
 
 ## Tech stack
 
@@ -148,12 +164,16 @@ npm run dev                   # → http://localhost:5173
 VITE_API_URL=http://localhost:8000/api/v1
 ```
 
+**Admin panel:** log in at <http://localhost:5173/login> with `admin@nexus.test` / `nexus-admin-2026` (set your own with `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` before seeding), then open **Admin panel** from the account menu.
+
+**Emails** (order confirmation, password reset) are written to `backend/storage/logs/laravel.log` locally. Set the `MAIL_*` variables to send real ones.
+
 Open <http://localhost:5173>. Create an account, add products to the cart and place a Cash on Delivery order. Try the coupons `WELCOME10` (10% off above Rs. 1,000) and `FLAT500` (Rs. 500 off above Rs. 3,000).
 
 ### 5. Run the tests
 
 ```bash
-cd backend && php artisan test               # 20 tests, uses an in-memory SQLite database
+cd backend && php artisan test               # 27 tests, uses an in-memory SQLite database
 cd frontend && npm run lint && npm run build
 ```
 
@@ -169,6 +189,10 @@ cd frontend && npm run lint && npm run build
 | Port 8000 or 5173 is busy | `php artisan serve --port=8001` and update `VITE_API_URL`; or `npm run dev -- --port 5174`. |
 | Reset all data | `php artisan migrate:fresh --seed` (deletes everything and reloads the catalog). |
 
+## Deploying
+
+The frontend deploys to Vercel with **Root Directory** set to `frontend`. The backend needs a PHP host with MySQL; see [docs/DEPLOY.md](docs/DEPLOY.md) for a step-by-step Railway setup.
+
 ## API overview
 
 | Area | Endpoints |
@@ -180,6 +204,8 @@ cd frontend && npm run lint && npm run build
 | Orders | `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel`, `GET /orders/{id}/track`, `GET /orders/{id}/invoice` |
 | Customer | `GET /wishlist`, `POST /wishlist/toggle`, `POST /reviews`, `GET /my-reviews` |
 | Marketing | `POST /newsletter` (returns the welcome coupon) |
+| Password | `POST /forgot-password`, `POST /reset-password` |
+| Admin | `GET /admin/dashboard`, `GET/POST /admin/products`, `POST/DELETE /admin/products/{id}`, `GET /admin/orders`, `PATCH /admin/orders/{id}/status` |
 
 ## Want a store like this?
 

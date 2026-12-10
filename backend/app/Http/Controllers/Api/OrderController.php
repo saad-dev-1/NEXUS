@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Exceptions\CheckoutException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
+use App\Mail\OrderPlaced;
 use App\Models\Address;
 use App\Models\Cart;
 use App\Models\Coupon;
@@ -15,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
@@ -59,7 +61,16 @@ class OrderController extends Controller
             return $this->fail($e->getMessage());
         }
 
-        return $this->ok(new OrderResource($order->load(self::RELATIONS)), 'Order placed', 201);
+        $order->load(self::RELATIONS);
+
+        // A mail problem must never undo a placed order.
+        try {
+            Mail::to($order->customer_email)->send(new OrderPlaced($order));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $this->ok(new OrderResource($order), 'Order placed', 201);
     }
 
     private function placeOrder($user, array $data): Order
@@ -152,14 +163,7 @@ class OrderController extends Controller
         }
 
         DB::transaction(function () use ($order) {
-            foreach ($order->items()->with('product')->get() as $item) {
-                if ($item->product?->manage_stock) {
-                    $item->product->increment('stock_quantity', $item->quantity);
-                }
-            }
-            if ($order->coupon_id) {
-                Coupon::whereKey($order->coupon_id)->where('used_count', '>', 0)->decrement('used_count');
-            }
+            $order->releaseStockAndCoupon();
             $order->update(['status' => 'cancelled', 'cancelled_at' => now()]);
         });
 

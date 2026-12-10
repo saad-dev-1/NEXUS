@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingBag, Menu, X, Zap, User, LogOut, Package, Heart } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, Zap, User, LogOut, Package, Heart, LayoutDashboard } from "lucide-react";
 import { useWishlist } from "../context/wishlistcontext";
 import { useCart } from "../context/cartcontext";
 import { useAuth } from "../context/authcontext";
@@ -136,6 +136,17 @@ export default function Navbar() {
                         <Package size={14} />
                         My Orders
                       </Link>
+
+                      {user?.is_admin && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-small text-accent-light hover:bg-bg-tertiary transition-colors"
+                        >
+                          <LayoutDashboard size={14} />
+                          Admin panel
+                        </Link>
+                      )}
 
                       <button
                         onClick={handleLogout}
@@ -282,6 +293,18 @@ export default function Navbar() {
                       My Orders
                     </Link>
                   </li>
+                  {user?.is_admin && (
+                    <li>
+                      <Link
+                        to="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-small font-medium text-accent-light hover:bg-bg-tertiary transition-colors"
+                      >
+                        <LayoutDashboard size={16} />
+                        Admin panel
+                      </Link>
+                    </li>
+                  )}
                   <li>
                     <button
                       onClick={handleLogout}

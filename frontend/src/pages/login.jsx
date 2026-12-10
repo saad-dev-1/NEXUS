@@ -90,9 +90,14 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="text-tiny font-medium text-text-secondary mb-1.5 block">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-tiny font-medium text-text-secondary">
+                  Password
+                </label>
+                <Link to="/forgot-password" className="text-tiny text-accent-light hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative">
                 <Lock
                   size={16}

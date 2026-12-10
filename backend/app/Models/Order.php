@@ -71,4 +71,18 @@ class Order extends Model
     {
         return in_array($this->status, self::CANCELLABLE, true);
     }
+
+    /** Puts the items back in stock and frees the coupon use. Call inside a transaction. */
+    public function releaseStockAndCoupon(): void
+    {
+        foreach ($this->items()->with('product')->get() as $item) {
+            if ($item->product?->manage_stock) {
+                $item->product->increment('stock_quantity', $item->quantity);
+            }
+        }
+
+        if ($this->coupon_id) {
+            Coupon::whereKey($this->coupon_id)->where('used_count', '>', 0)->decrement('used_count');
+        }
+    }
 }

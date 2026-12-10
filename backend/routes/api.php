@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CatalogController;
@@ -27,6 +28,21 @@ Route::middleware('throttle:auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/newsletter', [NewsletterController::class, 'subscribe']);
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+});
+
+// ── Store admin ──
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', Admin\DashboardController::class);
+    Route::get('/products', [Admin\ProductController::class, 'index']);
+    Route::post('/products', [Admin\ProductController::class, 'store']);
+    // POST with a file upload: browsers can't send multipart PUT, so update is POST too.
+    Route::post('/products/{product}', [Admin\ProductController::class, 'update']);
+    Route::delete('/products/{product}', [Admin\ProductController::class, 'destroy']);
+    Route::get('/orders', [Admin\OrderController::class, 'index']);
+    Route::get('/orders/{order}', [Admin\OrderController::class, 'show']);
+    Route::patch('/orders/{order}/status', [Admin\OrderController::class, 'updateStatus']);
 });
 
 // ── Logged-in customer ──

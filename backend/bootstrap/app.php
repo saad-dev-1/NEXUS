@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -62,3 +62,16 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         });
     })->create();
+
+// On Vercel only /tmp is writable, so keep compiled views, cache, logs and PDF fonts there.
+if (getenv('VERCEL')) {
+    $storage = '/tmp/storage';
+    foreach (['app/private', 'app/public', 'framework/cache/data', 'framework/views', 'logs', 'fonts'] as $dir) {
+        if (! is_dir("$storage/$dir")) {
+            mkdir("$storage/$dir", 0755, true);
+        }
+    }
+    $app->useStoragePath($storage);
+}
+
+return $app;

@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -16,7 +17,7 @@ class ProductController extends Controller
     {
         $products = Product::with(['category', 'images', 'primaryImage'])
             ->withRatings()
-            ->when($request->query('search'), fn ($q, $s) => $q->where(fn ($q) => $q->where('name', 'like', "%{$s}%")->orWhere('sku', 'like', "%{$s}%")))
+            ->when($request->query('search'), fn ($q, $s) => $q->where(fn ($q) => $q->whereLike('name', "%{$s}%")->orWhereLike('sku', "%{$s}%")))
             ->when($request->query('category'), fn ($q, $c) => $q->whereHas('category', fn ($q) => $q->where('slug', $c)))
             ->orderBy('sort_order')->orderByDesc('id')
             ->paginate(min((int) $request->query('per_page', 20), 100));
@@ -54,6 +55,13 @@ class ProductController extends Controller
 
     private function validated(Request $request, ?Product $product = null): array
     {
+        // Serverless hosting (Vercel) has no lasting disk, so an uploaded image would vanish.
+        if (getenv('VERCEL') && $request->hasFile('image')) {
+            throw ValidationException::withMessages([
+                'image' => 'Image uploads are off on the live demo because its server cannot keep files. Save the product without an image.',
+            ]);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],

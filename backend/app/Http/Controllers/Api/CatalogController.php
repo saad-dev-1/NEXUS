@@ -55,10 +55,10 @@ class CatalogController extends Controller
 
         if ($search = trim((string) $request->query('search'))) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('short_description', 'like', "%{$search}%")
-                    ->orWhere('sku', 'like', "%{$search}%")
-                    ->orWhereHas('category', fn ($c) => $c->where('name', 'like', "%{$search}%"));
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('short_description', "%{$search}%")
+                    ->orWhereLike('sku', "%{$search}%")
+                    ->orWhereHas('category', fn ($c) => $c->whereLike('name', "%{$search}%"));
             });
         }
 

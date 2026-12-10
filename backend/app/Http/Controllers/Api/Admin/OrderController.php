@@ -28,9 +28,9 @@ class OrderController extends Controller
         $orders = Order::with(self::RELATIONS)
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->query('search'), fn ($q, $s) => $q->where(fn ($q) => $q
-                ->where('order_number', 'like', "%{$s}%")
-                ->orWhere('customer_name', 'like', "%{$s}%")
-                ->orWhere('customer_phone', 'like', "%{$s}%")))
+                ->whereLike('order_number', "%{$s}%")
+                ->orWhereLike('customer_name', "%{$s}%")
+                ->orWhereLike('customer_phone', "%{$s}%")))
             ->latest()
             ->paginate(min((int) $request->query('per_page', 20), 100));
 

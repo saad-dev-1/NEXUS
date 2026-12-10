@@ -3,14 +3,15 @@ import { Link, useNavigate, useLocation, useSearchParams } from "react-router-do
 import { motion } from "framer-motion";
 import { Mail, Lock, Loader2, AlertCircle } from "lucide-react";
 import { useAuth } from "../context/authcontext";
-import { useCart } from "../context/cartcontext";
+import safeRedirect from "../utils/safeRedirect";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { login } = useAuth();
-  const { syncGuestCart } = useCart();
+  usePageMeta("Log in");
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
@@ -28,14 +29,7 @@ export default function Login() {
 
     try {
       await login(form.email, form.password);
-      await syncGuestCart();
-
-      const redirectTo =
-        location.state?.from ||
-        searchParams.get("redirect") ||
-        "/";
-
-      navigate(redirectTo);
+      navigate(safeRedirect(location.state?.from || searchParams.get("redirect")), { replace: true });
     } catch (err) {
       const msg =
         err.response?.data?.message ||
@@ -84,6 +78,7 @@ export default function Login() {
                 />
                 <input
                   type="email"
+                  autoComplete="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
@@ -105,6 +100,7 @@ export default function Login() {
                 />
                 <input
                   type="password"
+                  autoComplete="current-password"
                   name="password"
                   value={form.password}
                   onChange={handleChange}
@@ -133,7 +129,7 @@ export default function Login() {
 
           <p className="text-small text-text-secondary text-center mt-6">
             Don't have an account?{" "}
-            <Link to="/register" className="text-accent font-medium hover:underline">
+            <Link to={searchParams.get("redirect") ? `/register?redirect=${encodeURIComponent(searchParams.get("redirect"))}` : "/register"} className="text-accent font-medium hover:underline">
               Sign up
             </Link>
           </p>

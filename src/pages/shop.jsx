@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { SlidersHorizontal, X, Check, Loader2 } from "lucide-react";
+import { SlidersHorizontal, X, Check } from "lucide-react";
 import SectionHeading from "../components/sectionheading";
 import ProductCard from "../components/productcard";
 import { productAPI, categoryAPI } from "../services/api";
 import { adaptProducts } from "../utils/productAdapter";
+import ProductGridSkeleton from "../components/productskeleton";
+import usePageMeta from "../hooks/usePageMeta";
 
 const sortOptions = [
   { value: "latest", label: "Featured" },
@@ -22,12 +24,15 @@ const fadeUp = {
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Read category from URL on mount (and when it changes)
+  // Category, sort and search live in the URL, so filtered pages can be shared and bookmarked.
   const urlCategory = searchParams.get("category");
+  const searchQuery = (searchParams.get("search") || "").trim();
+  const urlSort = searchParams.get("sort");
+  const sortBy = sortOptions.some((o) => o.value === urlSort) ? urlSort : "latest";
 
   const [activeCategory, setActiveCategory] = useState(() => urlCategory || "All");
-  const [sortBy, setSortBy] = useState("latest");
   const [sortOpen, setSortOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([{ name: "All", slug: null }]);
   const [loading, setLoading] = useState(true);
@@ -41,8 +46,8 @@ export default function Shop() {
   }
 
   // Track param changes (React 19 recommended pattern)
-  const [prevKey, setPrevKey] = useState(`${activeCategory}-${sortBy}`);
-  const currentKey = `${activeCategory}-${sortBy}`;
+  const currentKey = `${activeCategory}-${sortBy}-${searchQuery}-${reloadKey}`;
+  const [prevKey, setPrevKey] = useState(currentKey);
 
   if (currentKey !== prevKey) {
     setPrevKey(currentKey);
@@ -63,9 +68,8 @@ export default function Shop() {
           ...apiCats.map((c) => ({ name: c.name, slug: c.slug })),
         ]);
       })
-      .catch((err) => {
-        if (cancelled) return;
-        console.error("Categories fetch failed:", err);
+      .catch(() => {
+        // Categories are optional: the "All" pill still works.
       });
 
     return () => { cancelled = true; };
@@ -77,6 +81,7 @@ export default function Shop() {
 
     const params = { sort: sortBy, per_page: 50 };
     if (activeCategory !== "All") params.category = activeCategory;
+    if (searchQuery) params.search = searchQuery;
 
     productAPI.list(params)
       .then((res) => {
@@ -84,36 +89,46 @@ export default function Shop() {
         const raw = res.data.data?.data || res.data.data || [];
         setProducts(adaptProducts(raw));
       })
-      .catch((err) => {
+      .catch(() => {
         if (cancelled) return;
-        console.error("Products fetch failed:", err);
-        setError("Failed to load products. Please try again.");
+        setError("We couldn't load products. Check your connection and try again.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
 
     return () => { cancelled = true; };
-  }, [activeCategory, sortBy]);
+  }, [activeCategory, sortBy, searchQuery, reloadKey]);
 
-  // Category button click handler — updates BOTH state and URL
-  const handleCategoryClick = (slug) => {
-    const newCategory = slug || "All";
-    setActiveCategory(newCategory);
-
-    if (slug) {
-      setSearchParams({ category: slug });
-    } else {
-      setSearchParams({});
-    }
+  const updateParams = (changes) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(changes).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
+    setSearchParams(next);
   };
+
+  const handleCategoryClick = (slug) => {
+    setActiveCategory(slug || "All");
+    updateParams({ category: slug });
+  };
+
+  const activeCategoryName =
+    categories.find((c) => c.slug === activeCategory)?.name || activeCategory;
+
+  usePageMeta(
+    searchQuery
+      ? `Search: ${searchQuery}`
+      : activeCategory !== "All"
+      ? activeCategoryName
+      : "Shop all products",
+    "Browse premium tech accessories: audio, power banks, cases, cables and smart home gear. Cash on Delivery across Pakistan."
+  );
 
   return (
     <section className="section-padding">
       <div className="container-custom">
         <SectionHeading
-          label="All Products"
-          title="Shop everything"
+          label={searchQuery ? "Search results" : "All Products"}
+          title={searchQuery ? `"${searchQuery}"` : "Shop everything"}
           subtitle="Browse our complete collection of premium tech accessories."
         />
 
@@ -179,7 +194,7 @@ export default function Shop() {
                       <button
                         key={option.value}
                         onClick={() => {
-                          setSortBy(option.value);
+                          updateParams({ sort: option.value === "latest" ? null : option.value });
                           setSortOpen(false);
                         }}
                         className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-small transition-colors ${
@@ -212,35 +227,33 @@ export default function Shop() {
               <span>
                 {" "}
                 in{" "}
-                <span className="text-accent">
-                  {categories.find((c) => c.slug === activeCategory)?.name ||
-                    activeCategory}
-                </span>
+                <span className="text-accent">{activeCategoryName}</span>
               </span>
             )}
           </p>
 
-          {activeCategory !== "All" && (
+          {(activeCategory !== "All" || searchQuery) && (
             <button
-              onClick={() => handleCategoryClick(null)}
+              onClick={() => {
+                setActiveCategory("All");
+                setSearchParams({});
+              }}
               className="flex items-center gap-1 text-tiny text-text-muted hover:text-text-primary transition-colors"
             >
               <X size={12} />
-              Clear filter
+              Clear filters
             </button>
           )}
         </div>
 
         {/* Content States */}
         {loading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 size={40} className="animate-spin text-accent" />
-          </div>
+          <ProductGridSkeleton count={8} />
         ) : error ? (
           <div className="rounded-3xl border border-border bg-bg-tertiary p-16 text-center">
             <p className="text-h4 font-semibold mb-2">Oops!</p>
             <p className="text-small text-text-secondary mb-6">{error}</p>
-            <button onClick={() => setPrevKey("")} className="btn-accent">
+            <button onClick={() => setReloadKey((k) => k + 1)} className="btn-accent">
               Try Again
             </button>
           </div>
@@ -259,10 +272,13 @@ export default function Shop() {
           <div className="rounded-3xl border border-border bg-bg-tertiary p-16 text-center">
             <p className="text-h4 font-semibold mb-2">No products found</p>
             <p className="text-small text-text-secondary mb-6">
-              Try a different category
+              {searchQuery ? "Try a different search word" : "Try a different category"}
             </p>
             <button
-              onClick={() => handleCategoryClick(null)}
+              onClick={() => {
+                setActiveCategory("All");
+                setSearchParams({});
+              }}
               className="btn-accent"
             >
               Show All Products

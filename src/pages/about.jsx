@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react";
+import usePageMeta from "../hooks/usePageMeta";
 
 const values = [
   {
@@ -49,6 +50,7 @@ const stagger = {
 };
 
 export default function About() {
+  usePageMeta("About us");
   return (
     <>
       {/* Hero */}

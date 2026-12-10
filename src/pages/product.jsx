@@ -10,11 +10,14 @@ import {
   Plus,
   Minus,
   Loader2,
+  XCircle,
 } from "lucide-react";
 import { productAPI } from "../services/api";
 import { adaptProduct } from "../utils/productAdapter";
 import { formatPrice } from "../data/products";
-import { useCart } from "../context/cartcontext";
+import { useCart, maxQtyFor } from "../context/cartcontext";
+import { siteConfig } from "../data/siteConfig";
+import usePageMeta from "../hooks/usePageMeta";
 import ProductCard from "../components/productcard";
 
 export default function Product() {
@@ -30,6 +33,7 @@ export default function Product() {
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [imageError, setImageError] = useState(false);
+  const [buying, setBuying] = useState(false);
 
   // Reset state when slug changes (React 19 pattern — no setState inside effect)
   const [prevSlug, setPrevSlug] = useState(slug);
@@ -72,9 +76,8 @@ export default function Product() {
             });
         }
       })
-      .catch((err) => {
+      .catch(() => {
         if (cancelled) return;
-        console.error("Product fetch failed:", err);
         setError("Product not found");
       })
       .finally(() => {
@@ -85,6 +88,11 @@ export default function Product() {
       cancelled = true;
     };
   }, [slug]);
+
+  usePageMeta(
+    product?.name || (error ? "Product not found" : null),
+    product?.shortDescription || product?.description
+  );
 
   // Loading state
   if (loading) {
@@ -130,11 +138,16 @@ export default function Product() {
   const images = product.images || [];
   const hasImages = images.length > 0;
 
+  const maxQty = maxQtyFor(product);
   const handleAddToCart = () => addToCart(product, quantity);
-  const handleBuyNow = () => {
-    addToCart(product, quantity);
-    navigate("/cart");
+  // Wait for the cart to update before leaving, so the cart page isn't empty.
+  const handleBuyNow = async () => {
+    setBuying(true);
+    const ok = await addToCart(product, quantity);
+    setBuying(false);
+    if (ok) navigate("/checkout");
   };
+  const roundedRating = Math.round(product.rating);
 
   const discount = product.oldPrice
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
@@ -208,7 +221,8 @@ export default function Product() {
                     >
                       <img
                         src={img}
-                        alt={`${product.name} ${i + 1}`}
+                        alt={`${product.name} view ${i + 1}`}
+                        loading="lazy"
                         className="h-full w-full object-cover"
                       />
                     </button>
@@ -232,21 +246,26 @@ export default function Product() {
                 {product.name}
               </h1>
 
-              <div className="flex items-center gap-2 mb-6">
-                <div className="flex items-center gap-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      size={14}
-                      className="text-star"
-                      fill="currentColor"
-                    />
-                  ))}
+              {product.reviews > 0 && product.rating > 0 ? (
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="flex items-center gap-0.5" aria-label={`Rated ${product.rating.toFixed(1)} out of 5`}>
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        size={14}
+                        aria-hidden="true"
+                        className={i < roundedRating ? "text-star" : "text-text-muted"}
+                        fill={i < roundedRating ? "currentColor" : "none"}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-small text-text-secondary">
+                    {product.rating.toFixed(1)} ({product.reviews} review{product.reviews !== 1 ? "s" : ""})
+                  </span>
                 </div>
-                <span className="text-small text-text-secondary">
-                  {product.rating} ({product.reviews} reviews)
-                </span>
-              </div>
+              ) : (
+                <p className="text-small text-text-muted mb-6">No reviews yet</p>
+              )}
 
               <div className="flex items-baseline gap-3 mb-6">
                 <span className="text-3xl font-bold">
@@ -259,12 +278,23 @@ export default function Product() {
                 )}
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1.5 mb-6 self-start">
-                <ShieldCheck size={14} className="text-success" />
-                <span className="text-tiny font-semibold text-success uppercase tracking-wider">
-                  {product.inStock ? "In Stock" : "Out of Stock"}
-                </span>
-              </div>
+              {product.inStock ? (
+                <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1.5 mb-6 self-start">
+                  <ShieldCheck size={14} className="text-success" aria-hidden="true" />
+                  <span className="text-tiny font-semibold text-success uppercase tracking-wider">
+                    {product.stockQuantity > 0 && product.stockQuantity <= 5
+                      ? `Only ${product.stockQuantity} left`
+                      : "In Stock"}
+                  </span>
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-2 rounded-full border border-error/30 bg-error/10 px-3 py-1.5 mb-6 self-start">
+                  <XCircle size={14} className="text-error" aria-hidden="true" />
+                  <span className="text-tiny font-semibold text-error uppercase tracking-wider">
+                    Out of Stock
+                  </span>
+                </div>
+              )}
 
               <p className="text-body text-text-secondary leading-relaxed mb-8">
                 {product.shortDescription ||
@@ -276,18 +306,20 @@ export default function Product() {
                 <div className="flex items-center gap-1 rounded-full border border-border bg-bg-tertiary px-2 self-start sm:self-auto">
                   <button
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    disabled={quantity <= 1}
                     aria-label="Decrease quantity"
-                    className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-bg-elevated transition-colors"
+                    className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-bg-elevated transition-colors disabled:opacity-40"
                   >
                     <Minus size={14} className="text-text-secondary" />
                   </button>
-                  <span className="w-8 text-center text-small font-semibold">
+                  <span className="w-8 text-center text-small font-semibold" aria-live="polite">
                     {quantity}
                   </span>
                   <button
-                    onClick={() => setQuantity((q) => Math.min(q + 1, 10))}
+                    onClick={() => setQuantity((q) => Math.min(q + 1, maxQty))}
+                    disabled={quantity >= maxQty}
                     aria-label="Increase quantity"
-                    className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-bg-elevated transition-colors"
+                    className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-bg-elevated transition-colors disabled:opacity-40"
                   >
                     <Plus size={14} className="text-text-secondary" />
                   </button>
@@ -302,9 +334,10 @@ export default function Product() {
                 </button>
                 <button
                   onClick={handleBuyNow}
-                  disabled={!product.inStock}
-                  className="btn-primary flex-1 disabled:opacity-50"
+                  disabled={!product.inStock || buying}
+                  className="btn-primary flex-1 disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
+                  {buying && <Loader2 size={16} className="animate-spin" />}
                   Buy Now
                 </button>
               </div>
@@ -312,11 +345,11 @@ export default function Product() {
               <div className="flex flex-col gap-2 pt-6 border-t border-border">
                 <div className="flex items-center gap-2 text-small text-text-secondary">
                   <Truck size={14} className="text-accent" />
-                  Free delivery on orders above Rs. 2,999
+                  Free delivery on orders above {formatPrice(siteConfig.freeShippingThreshold)}
                 </div>
                 <div className="flex items-center gap-2 text-small text-text-secondary">
                   <RotateCcw size={14} className="text-accent" />
-                  7-day easy returns, no questions asked
+                  7-day easy returns
                 </div>
               </div>
             </motion.div>

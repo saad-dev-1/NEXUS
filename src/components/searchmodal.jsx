@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, ArrowRight, TrendingUp, Loader2 } from "lucide-react";
 import { productAPI } from "../services/api";
@@ -13,6 +13,7 @@ export default function SearchModal({ isOpen, onClose }) {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef(null);
+  const navigate = useNavigate();
 
   // Reset state when modal opens/closes (React 19 pattern — no setState in effect)
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
@@ -36,6 +37,15 @@ export default function SearchModal({ isOpen, onClose }) {
 
   const handleClose = () => {
     onClose();
+  };
+
+  // Enter opens the full results page in the shop.
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    onClose();
+    navigate(`/shop?search=${encodeURIComponent(q)}`);
   };
 
   // Focus input + body scroll lock
@@ -120,24 +130,27 @@ export default function SearchModal({ isOpen, onClose }) {
           >
             <div className="container-custom max-w-3xl mx-auto">
               <div className="rounded-3xl border border-border bg-bg-secondary shadow-2xl overflow-hidden">
-                <div className="flex items-center gap-3 px-5 py-4 border-b border-border">
+                <form onSubmit={handleSubmit} role="search" className="flex items-center gap-3 px-5 py-4 border-b border-border">
                   <Search size={20} className="text-text-muted shrink-0" />
                   <input
                     ref={inputRef}
-                    type="text"
+                    type="search"
+                    enterKeyHint="search"
+                    aria-label="Search products"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search products, brands, categories..."
                     className="flex-1 bg-transparent text-body text-text-primary placeholder:text-text-muted outline-none"
                   />
                   <button
+                    type="button"
                     onClick={handleClose}
                     aria-label="Close search"
                     className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-bg-tertiary transition-colors shrink-0"
                   >
                     <X size={18} className="text-text-secondary" />
                   </button>
-                </div>
+                </form>
 
                 <div className="max-h-[60vh] overflow-y-auto">
                   {!showResults ? (
@@ -182,7 +195,8 @@ export default function SearchModal({ isOpen, onClose }) {
                               {product.images?.[0] ? (
                                 <img
                                   src={product.images[0]}
-                                  alt={product.name}
+                                  alt=""
+                                  loading="lazy"
                                   className="h-full w-full object-cover"
                                 />
                               ) : (
@@ -243,7 +257,17 @@ export default function SearchModal({ isOpen, onClose }) {
                     </kbd>{" "}
                     to close
                   </span>
-                  <span>Search across all products</span>
+                  {showResults && results.length > 0 ? (
+                    <Link
+                      to={`/shop?search=${encodeURIComponent(query.trim())}`}
+                      onClick={handleClose}
+                      className="font-medium text-accent hover:underline"
+                    >
+                      See all results →
+                    </Link>
+                  ) : (
+                    <span>Press Enter to see all results</span>
+                  )}
                 </div>
               </div>
             </div>

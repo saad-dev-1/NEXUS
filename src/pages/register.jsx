@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User, Mail, Lock, Loader2, AlertCircle } from "lucide-react";
 import { useAuth } from "../context/authcontext";
-import { useCart } from "../context/cartcontext";
+import safeRedirect from "../utils/safeRedirect";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Register() {
   const navigate = useNavigate();
   const { register } = useAuth();
-  const { syncGuestCart } = useCart();
+  const [searchParams] = useSearchParams();
+  usePageMeta("Create account");
 
   const [form, setForm] = useState({
     name: "",
@@ -47,8 +49,7 @@ export default function Register() {
         form.password,
         form.password_confirmation
       );
-      await syncGuestCart();
-      navigate("/");
+      navigate(safeRedirect(searchParams.get("redirect")), { replace: true });
     } catch (err) {
       const errors = err.response?.data?.errors;
       const firstError = errors ? Object.values(errors)[0]?.[0] : null;
@@ -116,6 +117,7 @@ export default function Register() {
                 />
                 <input
                   type="email"
+                  autoComplete="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
@@ -137,6 +139,7 @@ export default function Register() {
                 />
                 <input
                   type="password"
+                  autoComplete="new-password"
                   name="password"
                   value={form.password}
                   onChange={handleChange}
@@ -158,6 +161,7 @@ export default function Register() {
                 />
                 <input
                   type="password"
+                  autoComplete="new-password"
                   name="password_confirmation"
                   value={form.password_confirmation}
                   onChange={handleChange}
@@ -186,7 +190,7 @@ export default function Register() {
 
           <p className="text-small text-text-secondary text-center mt-6">
             Already have an account?{" "}
-            <Link to="/login" className="text-accent font-medium hover:underline">
+            <Link to={searchParams.get("redirect") ? `/login?redirect=${encodeURIComponent(searchParams.get("redirect"))}` : "/login"} className="text-accent font-medium hover:underline">
               Login
             </Link>
           </p>

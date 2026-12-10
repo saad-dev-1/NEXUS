@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { siteConfig } from "../data/siteConfig";
+import usePageMeta from "../hooks/usePageMeta";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -23,6 +24,7 @@ const stagger = {
 };
 
 export default function Contact() {
+  usePageMeta("Contact us");
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,7 +91,9 @@ export default function Contact() {
     setIsSubmitting(true);
 
     // Send message via WhatsApp
-    const msg = `Hi NEXUS!%0A%0AName: ${form.name}%0AEmail: ${form.email}%0A%0A${form.message}`;
+    const msg = encodeURIComponent(
+      `Hi ${siteConfig.brandName}!\n\nName: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
+    );
     const url = `https://wa.me/${siteConfig.whatsappNumber}?text=${msg}`;
     window.open(url, "_blank");
 

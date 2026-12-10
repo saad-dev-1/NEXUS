@@ -1,9 +1,12 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import SectionHeading from "./sectionheading";
 import ProductCard from "./productcard";
-import { products } from "../data/products";
+import ProductGridSkeleton from "./productskeleton";
+import { productAPI } from "../services/api";
+import { adaptProducts } from "../utils/productAdapter";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -15,9 +18,40 @@ const stagger = {
   show: { transition: { staggerChildren: 0.08 } },
 };
 
+const SHOW_COUNT = 4;
+
+// Real products from the store: featured ones first, then the newest.
 export default function Bestsellers() {
-  // Hum direct pehle 4 products le rahe hain taake kabhi khali na dikhe
-  const featuredProducts = products.slice(0, 4);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    productAPI
+      .list({ sort: "latest", per_page: 12 })
+      .then((res) => {
+        if (cancelled) return;
+        const raw = res.data.data?.data || res.data.data || [];
+        const all = adaptProducts(raw).filter((p) => p.inStock);
+        const featured = all.filter((p) => p.badge === "FEATURED");
+        const rest = all.filter((p) => p.badge !== "FEATURED");
+        setProducts([...featured, ...rest].slice(0, SHOW_COUNT));
+      })
+      .catch(() => {
+        if (!cancelled) setProducts([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Nothing to show (API down or empty store): hide the section instead of an empty box.
+  if (!loading && products.length === 0) return null;
 
   return (
     <section className="section-padding">
@@ -28,7 +62,9 @@ export default function Bestsellers() {
           subtitle="Our current favourite products. Tap to add to your cart."
         />
 
-        {featuredProducts.length > 0 ? (
+        {loading ? (
+          <ProductGridSkeleton count={SHOW_COUNT} />
+        ) : (
           <motion.div
             variants={stagger}
             initial="hidden"
@@ -36,29 +72,15 @@ export default function Bestsellers() {
             viewport={{ once: true, margin: "-100px" }}
             className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5"
           >
-            {featuredProducts.map((product) => (
+            {products.map((product) => (
               <motion.div key={product.id} variants={fadeUp}>
-                {/* ProductCard tumhari products.js wali exact images use karega */}
                 <ProductCard product={product} />
               </motion.div>
             ))}
           </motion.div>
-        ) : (
-          <div className="rounded-3xl border border-border bg-bg-tertiary p-16 text-center">
-            <p className="text-h4 font-semibold mb-2">No featured products available</p>
-            <p className="text-small text-text-secondary">
-              Check back later for new drops.
-            </p>
-          </div>
         )}
 
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="flex justify-center mt-12"
-        >
+        <div className="flex justify-center mt-12">
           <Link to="/shop" className="btn-outline group">
             View All Products
             <ArrowRight
@@ -66,7 +88,7 @@ export default function Bestsellers() {
               className="transition-transform duration-300 group-hover:translate-x-1"
             />
           </Link>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

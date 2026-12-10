@@ -1,9 +1,10 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
 
 const api = axios.create({
   baseURL: API_URL,
+  timeout: 20000, // don't leave users waiting forever on a slow network
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -19,9 +20,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // Session expired: clear storage AND tell the app (AuthContext listens),
+    // so the UI doesn't keep showing a logged-in user with a dead token.
+    if (error.response?.status === 401 && localStorage.getItem('auth_token')) {
       localStorage.removeItem('auth_token');
       localStorage.removeItem('user');
+      window.dispatchEvent(new Event('auth:expired'));
     }
     return Promise.reject(error);
   }

@@ -1,186 +1,177 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ShoppingBag, Star, Check } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ShoppingBag, Star, Check, Loader2 } from "lucide-react";
 import { formatPrice } from "../data/products";
 import { useCart } from "../context/cartcontext";
 
+const badgeColors = {
+  BESTSELLER: "bg-accent text-white",
+  DEAL: "bg-error text-white",
+  NEW: "bg-success text-white",
+  "TOP PICK": "bg-star text-bg-primary",
+  FEATURED: "bg-star text-bg-primary",
+};
+
+const accentColors = {
+  accent: "text-accent",
+  star: "text-star",
+  success: "text-success",
+  purple: "text-purple-400",
+};
+
 export default function ProductCard({ product }) {
-  const navigate = useNavigate();
   const { addToCart, items } = useCart();
   const inCart = items.find((item) => item.id === product.id);
   const [imgError, setImgError] = useState(false);
+  const [adding, setAdding] = useState(false);
 
+  const href = `/product/${product.slug || product.id}`;
+  const outOfStock = product.inStock === false;
   const discount = product.oldPrice
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0;
 
-  const badgeColors = {
-    BESTSELLER: "bg-accent text-white",
-    DEAL: "bg-error text-white",
-    NEW: "bg-success text-white",
-    "TOP PICK": "bg-star text-bg-primary",
-    FEATURED: "bg-star text-bg-primary",
-  };
-
-  const accentColors = {
-    accent: "text-accent",
-    star: "text-star",
-    success: "text-success",
-    purple: "text-purple-400",
-  };
-
-  const glowColors = {
-    accent: "bg-accent/25",
-    star: "bg-star/25",
-    success: "bg-success/25",
-    purple: "bg-purple-400/25",
-  };
-
   const Icon = product.icon;
-  const hasImages = product.images && product.images.length > 0;
-  const primaryImage = hasImages ? product.images[0] : null;
-  const hoverImage =
-    hasImages && product.images.length > 1 ? product.images[1] : primaryImage;
+  const primaryImage = product.images?.[0] || null;
+  const hoverImage = product.images?.[1] || null;
+  const showImage = primaryImage && !imgError;
 
-  const handleCardClick = () => {
-    navigate(`/product/${product.slug || product.id}`);
-  };
-
-  const handleAddToCart = (e) => {
-    e.stopPropagation();
-    addToCart(product, 1);
+  const handleAddToCart = async () => {
+    if (adding) return;
+    setAdding(true);
+    await addToCart(product, 1);
+    setAdding(false);
   };
 
   return (
-    <div
-      onClick={handleCardClick}
-      className="group flex h-full flex-col rounded-2xl border border-border bg-bg-tertiary overflow-hidden transition-all duration-300 ease-smooth hover:border-border-hover hover:-translate-y-1 hover:shadow-card-hover cursor-pointer"
-    >
+    <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-bg-tertiary overflow-hidden transition-all duration-300 ease-smooth hover:border-border-hover hover:-translate-y-1 hover:shadow-card-hover focus-within:border-border-hover">
       {/* Image area */}
       <div className="relative aspect-square bg-gradient-to-br from-bg-elevated to-bg-secondary overflow-hidden shrink-0">
-        {/* Glow */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div
-            className={`h-32 w-32 rounded-full ${glowColors[product.accent] || glowColors.accent} blur-3xl opacity-60 transition-opacity duration-500 group-hover:opacity-90`}
-          />
-        </div>
-
-        {/* Image OR Icon fallback */}
-        {primaryImage && !imgError ? (
+        {showImage ? (
           <>
-            {/* Primary Image */}
             <img
               src={primaryImage}
               alt={product.name}
               onError={() => setImgError(true)}
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-smooth group-hover:scale-105 group-hover:opacity-0"
+              decoding="async"
+              width="600"
+              height="600"
+              className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-smooth group-hover:scale-105 ${
+                hoverImage ? "group-hover:opacity-0" : ""
+              }`}
             />
-
-            {/* Hover Image */}
-            <img
-              src={hoverImage}
-              alt={`${product.name} alternate view`}
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 ease-smooth group-hover:opacity-100 group-hover:scale-105"
-            />
+            {hoverImage && (
+              <img
+                src={hoverImage}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                width="600"
+                height="600"
+                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 ease-smooth group-hover:opacity-100 group-hover:scale-105"
+              />
+            )}
           </>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             {Icon && (
               <Icon
-                size={80}
-                className={`relative ${accentColors[product.accent] || accentColors.accent} transition-transform duration-500 ease-smooth group-hover:scale-110`}
-                strokeWidth={1.3}
+                size={72}
+                aria-hidden="true"
+                className={`${accentColors[product.accent] || accentColors.accent} opacity-80 transition-transform duration-500 ease-smooth group-hover:scale-110`}
+                strokeWidth={1.2}
               />
             )}
           </div>
         )}
 
-        {/* Gradient overlay bottom */}
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg-tertiary/80 to-transparent pointer-events-none z-[2]" />
-
-        {/* Badge */}
-        {product.badge && (
-          <span
-            className={`absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider z-10 ${
-              badgeColors[product.badge] || "bg-accent text-white"
-            }`}
-          >
-            {product.badge}
+        {/* Top-left: badge or out of stock */}
+        {outOfStock ? (
+          <span className="absolute top-3 left-3 rounded-full bg-bg-primary/85 border border-border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-text-secondary z-10">
+            Sold out
           </span>
+        ) : (
+          product.badge && (
+            <span
+              className={`absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider z-10 ${
+                badgeColors[product.badge] || "bg-accent text-white"
+              }`}
+            >
+              {product.badge}
+            </span>
+          )
         )}
 
-        {/* Discount % */}
-        {discount > 0 && (
-          <span className="absolute top-3 right-3 rounded-full bg-bg-primary/80 backdrop-blur-sm border border-border px-2.5 py-1 text-[10px] font-bold text-text-primary z-10">
+        {discount > 0 && !outOfStock && (
+          <span className="absolute top-3 right-3 rounded-full bg-error px-2.5 py-1 text-[10px] font-bold text-white z-10">
             -{discount}%
           </span>
         )}
 
-        {/* Out of stock */}
-        {product.inStock === false && (
-          <span className="absolute top-3 right-3 rounded-full bg-error/90 text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider z-10">
-            Out of Stock
-          </span>
-        )}
-
-        {/* In-Cart badge */}
         {inCart && (
-          <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-success/95 backdrop-blur-sm text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider z-10">
-            <Check size={10} strokeWidth={3} />
+          <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-success/95 text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider z-10">
+            <Check size={10} strokeWidth={3} aria-hidden="true" />
             {inCart.quantity} in cart
           </span>
         )}
-
-        {/* Quick add */}
-        <button
-          onClick={handleAddToCart}
-          disabled={product.inStock === false}
-          aria-label="Add to cart"
-          className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-bg-primary opacity-0 translate-y-2 transition-all duration-300 ease-smooth group-hover:opacity-100 group-hover:translate-y-0 hover:bg-accent hover:text-white active:scale-90 z-10 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <ShoppingBag size={16} />
-        </button>
       </div>
 
       {/* Info area */}
-      <div className="flex flex-1 flex-col p-4">
-        <p className="text-tiny uppercase tracking-widest text-text-muted mb-1.5">
-          {product.brand}
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <p className="text-tiny uppercase tracking-widest text-text-muted mb-1.5 truncate">
+          {product.category && product.category !== "General" ? product.category : product.brand}
         </p>
 
         <h3 className="text-small font-medium text-text-primary leading-snug mb-2 line-clamp-2 min-h-[2.5rem]">
-          {product.name}
+          {/* The ::after makes the whole card clickable while keeping a real link. */}
+          <Link
+            to={href}
+            className="after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:underline"
+          >
+            {product.name}
+          </Link>
         </h3>
 
-        <div className="flex items-center gap-1.5 mb-3 min-h-[1rem]">
-          {product.reviews > 0 && product.rating > 0 ? (
-            <>
-              <Star size={12} className="text-star" fill="currentColor" />
-              <span className="text-tiny font-medium text-text-secondary">
-                {product.rating}
-              </span>
-              <span className="text-tiny text-text-muted">
-                ({product.reviews})
-              </span>
-            </>
-          ) : (
-            <span className="text-tiny text-text-muted">No reviews yet</span>
-          )}
-        </div>
-
-        <div className="flex items-baseline gap-2 flex-wrap mt-auto">
-          <span className="text-h4 font-bold text-text-primary">
-            {formatPrice(product.price)}
-          </span>
-          {product.oldPrice && (
-            <span className="text-tiny text-text-muted line-through">
-              {formatPrice(product.oldPrice)}
+        {product.reviews > 0 && product.rating > 0 && (
+          <div className="flex items-center gap-1.5 mb-2">
+            <Star size={12} className="text-star" fill="currentColor" aria-hidden="true" />
+            <span className="text-tiny font-medium text-text-secondary">
+              {product.rating.toFixed(1)}
             </span>
-          )}
+            <span className="text-tiny text-text-muted">({product.reviews})</span>
+          </div>
+        )}
+
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+          <div className="flex flex-col min-w-0">
+            {product.oldPrice && (
+              <span className="text-tiny text-text-muted line-through">
+                {formatPrice(product.oldPrice)}
+              </span>
+            )}
+            <span className="text-body sm:text-h4 font-bold text-text-primary">
+              {formatPrice(product.price)}
+            </span>
+          </div>
+
+          {/* Always visible on touch screens; appears on hover on desktop. */}
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={outOfStock || adding}
+            aria-label={outOfStock ? `${product.name} is sold out` : `Add ${product.name} to cart`}
+            className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-bg-primary transition-all duration-300 ease-smooth hover:bg-accent hover:text-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
+          >
+            {adding ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <ShoppingBag size={16} aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

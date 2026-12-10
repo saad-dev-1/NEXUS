@@ -5,6 +5,7 @@ import { Package, Loader2, AlertCircle, ArrowRight, ShoppingBag } from "lucide-r
 import { useAuth } from "../context/authcontext";
 import { orderAPI } from "../services/api";
 import { formatPrice } from "../data/products";
+import usePageMeta from "../hooks/usePageMeta";
 
 const statusColors = {
   pending: "bg-yellow-500/15 text-yellow-500",
@@ -17,6 +18,7 @@ const statusColors = {
 };
 
 export default function Orders() {
+  usePageMeta("My orders");
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 

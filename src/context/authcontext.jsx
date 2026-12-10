@@ -1,36 +1,60 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { authAPI } from "../services/api";
+import { useToast } from "./toastcontext";
 
 const AuthContext = createContext();
 
+const readStoredUser = () => {
+  try {
+    const savedUser = localStorage.getItem("user");
+    const token = localStorage.getItem("auth_token");
+    if (savedUser && token) return JSON.parse(savedUser);
+  } catch {
+    localStorage.removeItem("user");
+    localStorage.removeItem("auth_token");
+  }
+  return null;
+};
+
+const clearSession = () => {
+  localStorage.removeItem("auth_token");
+  localStorage.removeItem("user");
+};
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const savedUser = localStorage.getItem("user");
-      const token = localStorage.getItem("auth_token");
+  const [user, setUser] = useState(readStoredUser);
+  const toast = useToast();
 
-      if (savedUser && token) {
-        return JSON.parse(savedUser);
-      }
-    } catch {
-      localStorage.removeItem("user");
-      localStorage.removeItem("auth_token");
-    }
-    return null;
-  });
+  // The API layer fires this when the server answers 401 (token expired/revoked).
+  useEffect(() => {
+    const onExpired = () => {
+      setUser(null);
+      toast.info("Your session expired. Please log in again.");
+    };
+    window.addEventListener("auth:expired", onExpired);
+    return () => window.removeEventListener("auth:expired", onExpired);
+  }, [toast]);
 
-  const [loading] = useState(false);
+  // Keep tabs in sync: logging out in one tab logs out the others.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === "auth_token" || e.key === "user") setUser(readStoredUser());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
-  const login = async (email, password) => {
-    const res = await authAPI.login({ email, password });
-    const { user, token } = res.data.data;
-
+  const startSession = ({ user, token }) => {
     localStorage.setItem("auth_token", token);
     localStorage.setItem("user", JSON.stringify(user));
     setUser(user);
-
     return { user, token };
+  };
+
+  const login = async (email, password) => {
+    const res = await authAPI.login({ email, password });
+    return startSession(res.data.data);
   };
 
   const register = async (name, email, password, passwordConfirmation) => {
@@ -40,23 +64,16 @@ export function AuthProvider({ children }) {
       password,
       password_confirmation: passwordConfirmation,
     });
-    const { user, token } = res.data.data;
-
-    localStorage.setItem("auth_token", token);
-    localStorage.setItem("user", JSON.stringify(user));
-    setUser(user);
-
-    return { user, token };
+    return startSession(res.data.data);
   };
 
   const logout = async () => {
     try {
       await authAPI.logout();
-    } catch (err) {
-      console.warn("Logout API failed:", err);
+    } catch {
+      // Token may already be invalid; local logout still proceeds.
     } finally {
-      localStorage.removeItem("auth_token");
-      localStorage.removeItem("user");
+      clearSession();
       setUser(null);
     }
   };
@@ -66,12 +83,10 @@ export function AuthProvider({ children }) {
     localStorage.setItem("user", JSON.stringify(newUser));
   };
 
-  const isAuthenticated = !!user;
-
   const value = {
     user,
-    loading,
-    isAuthenticated,
+    loading: false,
+    isAuthenticated: !!user,
     login,
     register,
     logout,

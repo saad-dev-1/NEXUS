@@ -4,8 +4,10 @@ import { motion } from "framer-motion";
 import { CheckCircle, Package, ArrowRight, Loader2 } from "lucide-react";
 import { orderAPI } from "../services/api";
 import { formatPrice } from "../data/products";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function OrderSuccess() {
+  usePageMeta("Order placed");
   const [searchParams] = useSearchParams();
   const orderNumber = searchParams.get("order");
 

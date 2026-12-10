@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Minus, ShoppingBag, Trash2 } from "lucide-react";
-import { useCart } from "../context/cartcontext";
+import { useCart, maxQtyFor } from "../context/cartcontext";
 import { formatPrice } from "../data/products";
+import { siteConfig } from "../data/siteConfig";
 
 export default function CartDrawer() {
   const {
@@ -101,7 +102,7 @@ export default function CartDrawer() {
 
                 <div className="text-tiny text-text-muted mb-4 flex items-center gap-2">
                   <span className="text-success">✓</span>
-                  COD available • Free delivery above Rs. 2,999
+                  COD available • Free delivery above {formatPrice(siteConfig.freeShippingThreshold)}
                 </div>
 
                 <Link
@@ -184,8 +185,8 @@ function CartItem({ item, onUpdate, onRemove }) {
           <div className="flex items-center gap-1 rounded-full border border-border bg-bg-secondary px-1">
             <button
               onClick={() => onUpdate(item.id, item.quantity - 1)}
-              aria-label="Decrease quantity"
-              className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-bg-elevated transition-colors"
+              aria-label={`Decrease quantity of ${item.name}`}
+              className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-bg-elevated transition-colors"
             >
               <Minus size={12} className="text-text-secondary" />
             </button>
@@ -194,8 +195,9 @@ function CartItem({ item, onUpdate, onRemove }) {
             </span>
             <button
               onClick={() => onUpdate(item.id, item.quantity + 1)}
-              aria-label="Increase quantity"
-              className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-bg-elevated transition-colors"
+              disabled={item.quantity >= maxQtyFor(item)}
+              aria-label={`Increase quantity of ${item.name}`}
+              className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-bg-elevated transition-colors disabled:opacity-40"
             >
               <Plus size={12} className="text-text-secondary" />
             </button>
@@ -203,8 +205,8 @@ function CartItem({ item, onUpdate, onRemove }) {
 
           <button
             onClick={() => onRemove(item.id)}
-            aria-label="Remove item"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-text-muted hover:text-error hover:bg-error/10 transition-colors"
+            aria-label={`Remove ${item.name}`}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-text-muted hover:text-error hover:bg-error/10 transition-colors"
           >
             <Trash2 size={14} />
           </button>

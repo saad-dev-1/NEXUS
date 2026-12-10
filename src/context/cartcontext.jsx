@@ -1,310 +1,240 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { cartAPI } from "../services/api";
 import { iconMap } from "../utils/productAdapter";
+import { useAuth } from "./authcontext";
+import { useToast } from "./toastcontext";
 
 const CartContext = createContext();
 const MAX_QUANTITY = 10;
+const GUEST_CART_KEY = "nexus_cart";
 
-const isAuthenticated = () => !!localStorage.getItem("auth_token");
+// Per-item limit: never above MAX_QUANTITY, and never above known stock.
+export const maxQtyFor = (item) => {
+  const stock = Number(item?.stockQuantity);
+  return Number.isFinite(stock) && stock > 0 ? Math.min(stock, MAX_QUANTITY) : MAX_QUANTITY;
+};
 
-// Strip non-serializable fields (icon is React component)
+// Icons are React components: strip before saving, re-attach after loading.
 // eslint-disable-next-line no-unused-vars
 const stripIcon = ({ icon, ...rest }) => rest;
 
-// Re-attach icon based on category
 const attachIcon = (item) => {
   const categoryName =
-    typeof item.category === "string"
-      ? item.category
-      : item.category?.name || "";
-  return {
-    ...item,
-    icon: iconMap[categoryName.toLowerCase()] || iconMap.general,
-  };
+    typeof item.category === "string" ? item.category : item.category?.name || "";
+  return { ...item, icon: iconMap[categoryName.toLowerCase()] || iconMap.general };
 };
 
-// ─── Adapt API cart item to frontend shape ───
+const readGuestCart = () => {
+  try {
+    const saved = localStorage.getItem(GUEST_CART_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed.map(attachIcon) : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeGuestCart = (items) => {
+  try {
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items.map(stripIcon)));
+  } catch {
+    // Storage full or blocked (private mode): cart still works for this visit.
+  }
+};
+
+const imagePath = (img) => (typeof img === "string" ? img : img?.image_path);
+
+// Server cart item -> the shape the UI uses everywhere.
 const adaptApiCartItem = (apiItem) => {
   const product = apiItem.product || {};
+  const images = [
+    imagePath(product.primary_image),
+    imagePath(product.primaryImage),
+    ...(Array.isArray(product.images) ? product.images.map(imagePath) : []),
+    typeof product.image === "string" ? product.image : null,
+  ].filter((p, i, arr) => p && arr.indexOf(p) === i);
 
-  // Collect all image paths (handle objects AND strings)
-  const allImages = [];
-
-  // 1. primary_image (snake_case)
-  if (product.primary_image?.image_path) {
-    allImages.push(product.primary_image.image_path);
-  }
-
-  // 2. primaryImage (camelCase)
-  if (product.primaryImage?.image_path) {
-    allImages.push(product.primaryImage.image_path);
-  }
-
-  // 3. images array (objects with image_path OR plain strings)
-  if (Array.isArray(product.images)) {
-    product.images.forEach((img) => {
-      const path = typeof img === "string" ? img : img?.image_path;
-      if (path && !allImages.includes(path)) {
-        allImages.push(path);
-      }
-    });
-  }
-
-  // 4. single image field
-  if (
-    product.image &&
-    typeof product.image === "string" &&
-    !allImages.includes(product.image)
-  ) {
-    allImages.push(product.image);
-  }
-
-  const adapted = {
+  return attachIcon({
     id: product.id,
     slug: product.slug,
     name: product.name,
     brand: product.brand || "NEXUS",
     category: product.category,
     price: Number(apiItem.price),
-    sale_price: product.sale_price ? Number(product.sale_price) : null,
-    oldPrice: null,
-    images: allImages,
+    images,
     quantity: apiItem.quantity,
     cartItemId: apiItem.id,
+    stockQuantity: product.manage_stock ? product.stock_quantity : null,
     inStock: true,
-  };
-
-  return attachIcon(adapted);
+  });
 };
 
+const apiMessage = (err, fallback) => err?.response?.data?.message || fallback;
+
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]);
+  const { isAuthenticated } = useAuth();
+  const toast = useToast();
+  const [items, setItems] = useState(() => (isAuthenticated ? [] : readGuestCart()));
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(isAuthenticated);
 
-  // ─── LocalStorage Helpers (Guest) ───
-  const loadFromLocalStorage = () => {
+  const fetchServerCart = useCallback(async () => {
+    const res = await cartAPI.get();
+    const apiItems = res.data.data?.items || [];
+    return apiItems.filter((i) => i.product).map(adaptApiCartItem);
+  }, []);
+
+  const loadCart = useCallback(async () => {
+    if (!localStorage.getItem("auth_token")) {
+      setItems(readGuestCart());
+      return;
+    }
     try {
-      const saved = localStorage.getItem("nexus_cart");
-      const parsed = saved ? JSON.parse(saved) : [];
-      const withIcons = parsed.map(attachIcon);
-      setItems(withIcons);
+      setItems(await fetchServerCart());
     } catch {
-      setItems([]);
+      toast.error("Couldn't load your cart. Please refresh the page.");
     }
-  };
+  }, [fetchServerCart, toast]);
 
-  const saveToLocalStorage = (newItems) => {
-    try {
-      const serializable = newItems.map(stripIcon);
-      localStorage.setItem("nexus_cart", JSON.stringify(serializable));
-    } catch (err) {
-      console.error("LocalStorage save failed:", err);
-    }
-  };
-
-  // ─── Load Cart (logged in) ───
-  const loadCart = async () => {
-    setLoading(true);
-
-    if (isAuthenticated()) {
-      try {
-        const res = await cartAPI.get();
-        const cartData = res.data.data;
-        const apiItems = cartData?.items || [];
-        const adapted = apiItems
-          .filter((item) => item.product)
-          .map(adaptApiCartItem);
-        setItems(adapted);
-      } catch (err) {
-        console.error("Cart load failed:", err);
-        loadFromLocalStorage();
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      loadFromLocalStorage();
-      setLoading(false);
-    }
-  };
-
-  // ─── Initial Load ───
+  // Runs on first load and whenever the user logs in or out.
+  // On login, the guest cart is moved into the account cart once.
   useEffect(() => {
     let cancelled = false;
 
     const run = async () => {
-      setLoading(true);
-
-      if (isAuthenticated()) {
-        try {
-          const res = await cartAPI.get();
-          if (cancelled) return;
-          const cartData = res.data.data;
-          const apiItems = cartData?.items || [];
-          const adapted = apiItems
-            .filter((item) => item.product)
-            .map(adaptApiCartItem);
-          setItems(adapted);
-        } catch (err) {
-          if (cancelled) return;
-          console.error("Cart load failed:", err);
-          loadFromLocalStorage();
-        } finally {
-          if (!cancelled) setLoading(false);
-        }
-      } else {
-        loadFromLocalStorage();
+      if (!isAuthenticated) {
+        setItems(readGuestCart());
         setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      const guestItems = readGuestCart();
+      // Clear first, so a second run of this effect can't add the same items twice.
+      localStorage.removeItem(GUEST_CART_KEY);
+
+      const failed = [];
+      for (const item of guestItems) {
+        try {
+          await cartAPI.add({ product_id: item.id, quantity: item.quantity });
+        } catch {
+          failed.push(item.name);
+        }
+      }
+
+      try {
+        const serverItems = await fetchServerCart();
+        if (!cancelled) setItems(serverItems);
+      } catch {
+        if (!cancelled) toast.error("Couldn't load your cart. Please refresh the page.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+
+      if (failed.length && !cancelled) {
+        toast.error(`Some items couldn't be moved to your cart: ${failed.join(", ")}`);
       }
     };
 
     run();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, fetchServerCart, toast]);
 
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // ─── Add to Cart ───
+  // Returns true when the item was added, so callers can wait for it.
   const addToCart = async (product, quantity = 1) => {
-    if (isAuthenticated()) {
+    if (product.inStock === false) {
+      toast.error("This product is out of stock.");
+      return false;
+    }
+
+    if (isAuthenticated) {
       try {
         await cartAPI.add({ product_id: product.id, quantity });
         await loadCart();
       } catch (err) {
-        console.error("Add to cart failed:", err);
+        toast.error(apiMessage(err, "Couldn't add to cart. Please try again."));
+        return false;
       }
     } else {
-      setItems((prev) => {
-        const existing = prev.find((item) => item.id === product.id);
-        let newItems;
-
-        if (existing) {
-          newItems = prev.map((item) =>
-            item.id === product.id
-              ? {
-                  ...item,
-                  quantity: Math.min(item.quantity + quantity, MAX_QUANTITY),
-                }
-              : item
-          );
-        } else {
-          newItems = [
-            ...prev,
-            { ...product, quantity: Math.min(quantity, MAX_QUANTITY) },
-          ];
-        }
-
-        saveToLocalStorage(newItems);
-        return newItems;
-      });
+      const existing = items.find((i) => i.id === product.id);
+      const limit = maxQtyFor(product);
+      if (existing && existing.quantity >= limit) {
+        toast.info(`You can add up to ${limit} of this item.`);
+        setIsCartOpen(true);
+        return false;
+      }
+      const next = existing
+        ? items.map((i) =>
+            i.id === product.id ? { ...i, quantity: Math.min(i.quantity + quantity, limit) } : i
+          )
+        : [...items, { ...product, quantity: Math.min(quantity, limit) }];
+      setItems(next);
+      writeGuestCart(next);
     }
+
     setIsCartOpen(true);
+    return true;
   };
 
-  // ─── Remove ───
   const removeFromCart = async (id) => {
-    if (isAuthenticated()) {
+    if (isAuthenticated) {
       const item = items.find((i) => i.id === id);
       if (!item?.cartItemId) return;
-
       try {
         await cartAPI.remove(item.cartItemId);
         await loadCart();
       } catch (err) {
-        console.error("Remove failed:", err);
+        toast.error(apiMessage(err, "Couldn't remove the item. Please try again."));
       }
     } else {
-      setItems((prev) => {
-        const newItems = prev.filter((item) => item.id !== id);
-        saveToLocalStorage(newItems);
-        return newItems;
-      });
+      const next = items.filter((i) => i.id !== id);
+      setItems(next);
+      writeGuestCart(next);
     }
   };
 
-  // ─── Update Quantity ───
   const updateQuantity = async (id, quantity) => {
-    if (quantity < 1) {
-      return removeFromCart(id);
-    }
+    if (quantity < 1) return removeFromCart(id);
 
-    const clamped = Math.min(quantity, MAX_QUANTITY);
+    const item = items.find((i) => i.id === id);
+    if (!item) return;
+    const clamped = Math.min(quantity, maxQtyFor(item));
 
-    if (isAuthenticated()) {
-      const item = items.find((i) => i.id === id);
-      if (!item?.cartItemId) return;
-
+    if (isAuthenticated) {
+      if (!item.cartItemId) return;
+      // Update the screen immediately, then confirm with the server.
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, quantity: clamped } : i)));
       try {
         await cartAPI.update(item.cartItemId, { quantity: clamped });
-        await loadCart();
       } catch (err) {
-        console.error("Update failed:", err);
+        toast.error(apiMessage(err, "Couldn't update quantity."));
+        await loadCart();
       }
     } else {
-      setItems((prev) => {
-        const newItems = prev.map((item) =>
-          item.id === id ? { ...item, quantity: clamped } : item
-        );
-        saveToLocalStorage(newItems);
-        return newItems;
-      });
+      const next = items.map((i) => (i.id === id ? { ...i, quantity: clamped } : i));
+      setItems(next);
+      writeGuestCart(next);
     }
   };
 
-  // ─── Clear ───
   const clearCart = async () => {
-    if (isAuthenticated()) {
+    if (isAuthenticated) {
       try {
         await cartAPI.clear();
-        setItems([]);
-      } catch (err) {
-        console.error("Clear failed:", err);
+      } catch {
+        // Server clears the cart when an order is placed anyway.
       }
     } else {
-      setItems([]);
-      saveToLocalStorage([]);
+      writeGuestCart([]);
     }
+    setItems([]);
   };
 
-  // ─── Sync Guest Cart to API (after login) ───
-  const syncGuestCart = async () => {
-    if (!isAuthenticated()) return;
-
-    try {
-      const saved = localStorage.getItem("nexus_cart");
-      const guestItems = saved ? JSON.parse(saved) : [];
-
-      if (guestItems.length === 0) {
-        await loadCart();
-        return;
-      }
-
-      for (const item of guestItems) {
-        try {
-          await cartAPI.add({ product_id: item.id, quantity: item.quantity });
-        } catch (err) {
-          console.warn(`Failed to sync item ${item.id}:`, err);
-        }
-      }
-
-      localStorage.removeItem("nexus_cart");
-      await loadCart();
-    } catch (err) {
-      console.error("Cart sync failed:", err);
-    }
-  };
-
-  // ─── Cart UI Controls ───
-  const openCart = () => setIsCartOpen(true);
-  const closeCart = () => setIsCartOpen(false);
-
-  // ─── Computed Values ───
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce(
-    (sum, item) => sum + Number(item.price) * item.quantity,
-    0
-  );
+  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
+  const totalPrice = items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0);
 
   const value = {
     items,
@@ -314,10 +244,9 @@ export function CartProvider({ children }) {
     removeFromCart,
     updateQuantity,
     clearCart,
-    openCart,
-    closeCart,
+    openCart: () => setIsCartOpen(true),
+    closeCart: () => setIsCartOpen(false),
     loadCart,
-    syncGuestCart,
     totalItems,
     totalPrice,
     MAX_QUANTITY,

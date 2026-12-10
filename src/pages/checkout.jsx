@@ -17,14 +17,22 @@ import { useCart } from "../context/cartcontext";
 import { useAuth } from "../context/authcontext";
 import { addressAPI, orderAPI, couponAPI } from "../services/api";
 import { formatPrice } from "../data/products";
+import { siteConfig } from "../data/siteConfig";
+import { useToast } from "../context/toastcontext";
+import usePageMeta from "../hooks/usePageMeta";
 
-const FREE_SHIPPING_THRESHOLD = 2999;
-const SHIPPING_COST = 199;
+const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD, shippingCost: SHIPPING_COST } = siteConfig;
+
+// Pakistani mobile: 03XXXXXXXXX, +923XXXXXXXXX or 00923XXXXXXXXX (spaces/dashes allowed)
+const normalizePhone = (v) => v.replace(/[\s-]/g, "");
+const isValidPkPhone = (v) => /^(\+92|0092|0)3\d{9}$/.test(normalizePhone(v));
 
 export default function Checkout() {
   const navigate = useNavigate();
   const { items, totalPrice, clearCart, loading: cartLoading } = useCart();
   const { user, isAuthenticated } = useAuth();
+  const toast = useToast();
+  usePageMeta("Checkout");
 
   // ─── Addresses ───
   const [addresses, setAddresses] = useState([]);
@@ -55,13 +63,6 @@ export default function Checkout() {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
 
-  // ─── Redirect if not logged in ───
-  useEffect(() => {
-    if (!isAuthenticated && !cartLoading) {
-      navigate("/login?redirect=/checkout");
-    }
-  }, [isAuthenticated, cartLoading, navigate]);
-
   // ─── Load addresses ───
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -82,8 +83,10 @@ export default function Checkout() {
         } else {
           setShowNewAddress(true);
         }
-      } catch (err) {
-        console.error("Address load failed:", err);
+      } catch {
+        if (cancelled) return;
+        // Saved addresses unavailable: let the user type one instead.
+        setShowNewAddress(true);
       } finally {
         if (!cancelled) setAddressLoading(false);
       }
@@ -97,8 +100,8 @@ export default function Checkout() {
   // ─── Totals ───
   const shippingCost =
     totalPrice >= FREE_SHIPPING_THRESHOLD || totalPrice === 0 ? 0 : SHIPPING_COST;
-  const discount = coupon?.discount || 0;
-  const finalTotal = totalPrice + shippingCost - discount;
+  const discount = Math.min(Number(coupon?.discount) || 0, totalPrice);
+  const finalTotal = Math.max(0, totalPrice + shippingCost - discount);
 
   // ─── Apply Coupon ───
   const handleApplyCoupon = async () => {
@@ -148,6 +151,10 @@ export default function Checkout() {
         setError("Please fill all required address fields");
         return;
       }
+      if (!isValidPkPhone(newAddress.phone)) {
+        setError("Please enter a valid mobile number, e.g. 03001234567");
+        return;
+      }
     }
 
     if (items.length === 0) {
@@ -158,11 +165,20 @@ export default function Checkout() {
     setPlacing(true);
 
     try {
+      // When the new-address form is open, always save and use that address,
+      // even if a saved one was selected before (old bug: order went to the old address).
       let addressId = selectedAddressId;
 
-      if (showNewAddress && !addressId) {
-        const addrRes = await addressAPI.create(newAddress);
-        addressId = addrRes.data.data.id;
+      if (showNewAddress) {
+        const addrRes = await addressAPI.create({
+          ...newAddress,
+          phone: normalizePhone(newAddress.phone),
+        });
+        const created = addrRes.data.data;
+        addressId = created.id;
+        setAddresses((prev) => [...prev, created]);
+        setSelectedAddressId(created.id);
+        setShowNewAddress(false);
       }
 
       const orderRes = await orderAPI.create({
@@ -175,25 +191,31 @@ export default function Checkout() {
       const order = orderRes.data.data;
 
       await clearCart();
+      const orderRef = encodeURIComponent(order.order_number);
 
       if (paymentMethod !== "cod") {
+        // Online payment: send the customer to the payment gateway.
+        // If the gateway can't be started, the order exists but is unpaid.
         try {
           const payRes = await orderAPI.pay(order.id, paymentMethod);
-          if (payRes.data.success && payRes.data.redirect_url) {
-            navigate(`/order-success?order=${order.order_number}`);
+          const redirectUrl = payRes.data?.redirect_url || payRes.data?.data?.redirect_url;
+          if (redirectUrl) {
+            window.location.assign(redirectUrl);
             return;
           }
-        } catch (payErr) {
-          console.warn("Payment initiation failed:", payErr);
+        } catch {
+          // handled below
         }
+        navigate(`/order-failed?order=${orderRef}&reason=payment`);
+        return;
       }
 
-      navigate(`/order-success?order=${order.order_number}`);
+      toast.success("Order placed! We'll confirm it shortly.");
+      navigate(`/order-success?order=${orderRef}`);
     } catch (err) {
-      console.error("Order failed:", err);
       const msg =
         err.response?.data?.message ||
-        err.response?.data?.errors?.address_id?.[0] ||
+        Object.values(err.response?.data?.errors || {})[0]?.[0] ||
         "Order placement failed. Please try again.";
       setError(msg);
     } finally {
@@ -350,6 +372,7 @@ export default function Checkout() {
                           <input
                             type="text"
                             value={newAddress.full_name}
+                            autoComplete="name"
                             onChange={(e) =>
                               handleAddressChange("full_name", e.target.value)
                             }
@@ -361,8 +384,10 @@ export default function Checkout() {
                             Phone *
                           </label>
                           <input
-                            type="text"
                             value={newAddress.phone}
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel"
                             onChange={(e) =>
                               handleAddressChange("phone", e.target.value)
                             }
@@ -396,6 +421,7 @@ export default function Checkout() {
                           <input
                             type="text"
                             value={newAddress.address_line_1}
+                            autoComplete="address-line1"
                             onChange={(e) =>
                               handleAddressChange("address_line_1", e.target.value)
                             }
@@ -412,6 +438,7 @@ export default function Checkout() {
                         <input
                           type="text"
                           value={newAddress.address_line_2}
+                          autoComplete="address-line2"
                           onChange={(e) =>
                             handleAddressChange("address_line_2", e.target.value)
                           }
@@ -428,6 +455,7 @@ export default function Checkout() {
                           <input
                             type="text"
                             value={newAddress.city}
+                            autoComplete="address-level2"
                             onChange={(e) =>
                               handleAddressChange("city", e.target.value)
                             }
@@ -456,6 +484,8 @@ export default function Checkout() {
                           <input
                             type="text"
                             value={newAddress.postal_code}
+                            autoComplete="postal-code"
+                            inputMode="numeric"
                             onChange={(e) =>
                               handleAddressChange("postal_code", e.target.value)
                             }
@@ -669,7 +699,7 @@ export default function Checkout() {
               <div className="flex flex-col gap-2 mt-4 md:mt-5 pt-4 md:pt-5 border-t border-border">
                 <div className="flex items-center gap-2 text-tiny text-text-secondary">
                   <Truck size={12} className="text-accent shrink-0" />
-                  <span>Free delivery above Rs. 2,999</span>
+                  <span>Free delivery above {formatPrice(FREE_SHIPPING_THRESHOLD)}</span>
                 </div>
                 <div className="flex items-center gap-2 text-tiny text-text-secondary">
                   <RotateCcw size={12} className="text-accent shrink-0" />

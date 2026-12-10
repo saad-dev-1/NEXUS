@@ -13,14 +13,13 @@ import {
   Download,
 } from "lucide-react";
 import { useAuth } from "../context/authcontext";
-import { orderAPI } from "../services/api";
+import { orderAPI, API_URL as API_BASE_URL } from "../services/api";
 import { formatPrice } from "../data/products";
+import usePageMeta from "../hooks/usePageMeta";
 
-// ─── API Base URL ───
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
 
 export default function OrderDetail() {
+  usePageMeta("Order details");
   const { id } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();

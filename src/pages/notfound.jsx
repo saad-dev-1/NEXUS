@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function NotFound() {
+  usePageMeta("Page not found");
   return (
     <section className="section-padding">
       <div className="container-custom text-center py-20">

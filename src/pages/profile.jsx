@@ -4,8 +4,10 @@ import { User, Mail, Phone, Loader2, AlertCircle, Check, LogOut } from "lucide-r
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authcontext";
 import { authAPI } from "../services/api";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Profile() {
+  usePageMeta("My profile");
   const navigate = useNavigate();
   const { user, isAuthenticated, updateUser, logout } = useAuth();
 

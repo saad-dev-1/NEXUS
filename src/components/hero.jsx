@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, Truck, ShieldCheck, RotateCcw } from "lucide-react";
+import { siteConfig } from "../data/siteConfig";
+import { formatPrice } from "../data/products";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -93,7 +95,7 @@ export default function Hero() {
               className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-5 border-t border-border/40 w-full"
             >
               {[
-                { icon: Truck, text: "Free delivery above Rs. 2,999" },
+                { icon: Truck, text: `Free delivery above ${formatPrice(siteConfig.freeShippingThreshold)}` },
                 { icon: ShieldCheck, text: "COD all over Pakistan" },
                 { icon: RotateCcw, text: "7-day easy returns" },
               ].map(({ icon: Icon, text }, i) => (
@@ -182,7 +184,7 @@ export default function Hero() {
                   className="group block h-full rounded-3xl border border-border overflow-hidden relative shadow-2xl shadow-black/50"
                 >
                   <img
-                    src="https://picsum.photos/seed/protection1/800/600"
+                    src="https://images.pexels.com/photos/4219862/pexels-photo-4219862.jpeg?auto=compress&cs=tinysrgb&w=800"
                     alt="Protection Range"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />

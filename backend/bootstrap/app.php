@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\DemoReadOnly;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -22,6 +23,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => EnsureAdmin::class, 'demo.readonly' => DemoReadOnly::class]);
+
+        // Safety headers on every response; 120 requests a minute per user or IP on the API.
+        $middleware->append(SecurityHeaders::class);
+        $middleware->throttleApi();
 
         // Vercel's edge terminates HTTPS and sets X-Forwarded-* itself (overwriting any
         // a client sent), so trust it there: URLs come out as https and IPs are real.

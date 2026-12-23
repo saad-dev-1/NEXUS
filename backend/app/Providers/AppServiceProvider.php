@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,8 +28,16 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
 
-        // Login / register: slow down password guessing.
-        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        // Login / register: slow down password guessing, per IP and per account.
+        RateLimiter::for('auth', fn (Request $request) => array_filter([
+            Limit::perMinute(10)->by('ip:'.$request->ip()),
+            $request->filled('email') && is_string($request->input('email'))
+                ? Limit::perMinute(5)->by('email:'.strtolower($request->input('email')))
+                : null,
+        ]));
+
+        // Live passwords need letters and numbers too.
+        Password::defaults(fn () => $this->app->isProduction() ? Password::min(8)->letters()->numbers() : Password::min(8));
 
         RateLimiter::for('orders', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
     }

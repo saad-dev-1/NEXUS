@@ -18,10 +18,11 @@ class AuthController extends Controller
 {
     public function register(Request $request): JsonResponse
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
         $user = User::create($data);
@@ -39,7 +40,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', $data['email'])->first();
+        $user = User::whereRaw('LOWER(email) = ?', [strtolower(trim($data['email']))])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
@@ -88,7 +89,7 @@ class AuthController extends Controller
         if ($request->filled('password')) {
             $data = $request->validate([
                 'current_password' => ['required', 'current_password'],
-                'password' => ['required', 'confirmed', Password::min(8)],
+                'password' => ['required', 'confirmed', Password::defaults()],
             ]);
             $user->update(['password' => $data['password']]);
 
@@ -123,7 +124,7 @@ class AuthController extends Controller
         $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
         $status = PasswordBroker::reset(

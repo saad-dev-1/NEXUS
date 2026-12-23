@@ -96,7 +96,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
-            'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Encrypted connection required on Vercel (Neon).
+            'sslmode' => env('DB_SSLMODE', getenv('VERCEL') ? 'require' : 'prefer'),
         ],
 
         'sqlsrv' => [

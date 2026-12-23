@@ -107,12 +107,12 @@ class AccountAndOperationsTest extends TestCase
         ], ['Accept' => 'application/json'])->assertCreated()->json('data');
 
         $path = parse_url($created['primary_image']['image_path'], PHP_URL_PATH);
-        $this->assertStringStartsWith('/media/products/cloud-buds-', $path);
+        $this->assertStringStartsWith('/api/v1/media/products/cloud-buds-', $path);
         $this->assertSame(1, StoredImage::count());
 
         $this->get($path)->assertOk()->assertHeader('Content-Type', 'image/png')
             ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
-        $this->get('/media/products/nothing-here.png')->assertNotFound();
+        $this->get('/api/v1/media/products/nothing-here.png')->assertNotFound();
     }
 
     public function test_server_errors_and_browser_crashes_email_the_owner(): void

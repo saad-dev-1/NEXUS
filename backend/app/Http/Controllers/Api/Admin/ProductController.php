@@ -93,7 +93,7 @@ class ProductController extends Controller
         if (config('shop.image_store') === 'database') {
             // Vercel keeps no files, so the photo lives in the database.
             StoredImage::create(['path' => 'media/products/'.$name, 'mime' => $file->getMimeType(), 'data' => base64_encode($file->get())]);
-            $path = '/media/products/'.$name;
+            $path = '/api/v1/media/products/'.$name;
         } else {
             $file->move(public_path('images/products'), $name);
             $path = '/images/products/'.$name;

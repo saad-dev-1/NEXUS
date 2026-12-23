@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
 
 // All routes are served under /api/v1 (see bootstrap/app.php).
@@ -23,6 +24,9 @@ Route::controller(CatalogController::class)->group(function () {
     Route::get('/products/{slug}', 'product');
     Route::get('/products/{slug}/reviews', 'reviews');
 });
+
+// Product photos kept in the database (Vercel). An API route, so no cookies are involved.
+Route::get('/media/{path}', [MediaController::class, 'show'])->where('path', '[A-Za-z0-9/_.-]+');
 
 // Crashes in shoppers' browsers, emailed to the owner
 Route::post('/client-errors', [ClientErrorController::class, 'store'])->middleware('throttle:10,1');

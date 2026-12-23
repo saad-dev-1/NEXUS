@@ -87,7 +87,13 @@ class AuthController extends Controller
         $user = $request->user();
 
         if (! $user->email_verified_at) {
-            $codes->send($user);
+            try {
+                $codes->send($user);
+            } catch (Throwable $e) {
+                report($e);
+
+                return $this->fail('We could not send the email right now. Please try again in a few minutes.', 503);
+            }
         }
 
         return $this->ok(null, 'A new code is on its way to '.$user->email.'.');

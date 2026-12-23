@@ -132,4 +132,15 @@ class AccountAndOperationsTest extends TestCase
         $this->assertStringContainsString('RuntimeException: Something broke', $subjects[0]);
         $this->assertStringContainsString('Browser error: x is undefined', $subjects[1]);
     }
+
+    public function test_a_mail_failure_gives_a_clear_message_not_a_server_error(): void
+    {
+        Mail::fake();
+        [, $token] = $this->signUp();
+        Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP login failed'));
+
+        $this->postJson('/api/v1/email/resend', [], ['Authorization' => "Bearer {$token}"])
+            ->assertStatus(503)
+            ->assertJsonPath('message', 'We could not send the email right now. Please try again in a few minutes.');
+    }
 }

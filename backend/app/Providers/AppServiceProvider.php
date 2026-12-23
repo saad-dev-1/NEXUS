@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\MigrateOnDeploy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (config('shop.auto_migrate') && ! $this->app->runningInConsole()) {
+            MigrateOnDeploy::run();
+        }
+
         // Password reset emails link to the React app, not to Laravel.
         ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim(config('app.frontend_url'), '/')
             .'/reset-password?token='.$token.'&email='.urlencode($user->email));

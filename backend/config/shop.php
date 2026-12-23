@@ -19,6 +19,9 @@ return [
     // Offer the one-click, read-only admin demo (POST /demo/admin).
     'demo_enabled' => (bool) env('DEMO_ENABLED', false),
 
+    // Vercel has no release step: run new migrations on the first request after a deploy.
+    'auto_migrate' => (bool) env('AUTO_MIGRATE', (bool) getenv('VERCEL')),
+
     // New customers confirm their email with a 6-digit code before ordering.
     // On by default only when real email is set up (MAIL_MAILER not log/array);
     // EMAIL_VERIFICATION=false turns it off, e.g. if email sending breaks.

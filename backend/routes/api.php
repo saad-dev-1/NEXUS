@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\OrderController;
@@ -22,6 +23,9 @@ Route::controller(CatalogController::class)->group(function () {
     Route::get('/products/{slug}', 'product');
     Route::get('/products/{slug}/reviews', 'reviews');
 });
+
+// Crashes in shoppers' browsers, emailed to the owner
+Route::post('/client-errors', [ClientErrorController::class, 'store'])->middleware('throttle:10,1');
 
 // ── Auth and newsletter (rate limited against abuse) ──
 Route::middleware('throttle:auth')->group(function () {
@@ -51,6 +55,8 @@ Route::middleware(['auth:sanctum', 'demo.readonly'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/email/verify', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
+    Route::post('/email/resend', [AuthController::class, 'resendCode'])->middleware('throttle:3,1');
 
     Route::get('/cart', [CartController::class, 'show']);
     Route::post('/cart/add', [CartController::class, 'add']);
@@ -61,7 +67,7 @@ Route::middleware(['auth:sanctum', 'demo.readonly'])->group(function () {
     Route::apiResource('addresses', AddressController::class)->except('show');
 
     Route::get('/orders', [OrderController::class, 'index']);
-    Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:orders');
+    Route::post('/orders', [OrderController::class, 'store'])->middleware(['throttle:orders', 'verified.email']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
     Route::get('/orders/{order}/track', [OrderController::class, 'track']);
@@ -74,6 +80,6 @@ Route::middleware(['auth:sanctum', 'demo.readonly'])->group(function () {
     Route::post('/wishlist/toggle', [CustomerController::class, 'toggleWishlist']);
     Route::delete('/wishlist/{productId}', [CustomerController::class, 'removeFromWishlist'])->whereNumber('productId');
 
-    Route::post('/reviews', [CustomerController::class, 'storeReview']);
+    Route::post('/reviews', [CustomerController::class, 'storeReview'])->middleware('verified.email');
     Route::get('/my-reviews', [CustomerController::class, 'myReviews']);
 });

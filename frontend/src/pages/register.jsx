@@ -49,7 +49,8 @@ export default function Register() {
         form.password,
         form.password_confirmation
       );
-      navigate(safeRedirect(searchParams.get("redirect")), { replace: true });
+      // Confirm the email with the code we just sent, then carry on.
+      navigate(`/verify-email?redirect=${encodeURIComponent(safeRedirect(searchParams.get("redirect")))}`, { replace: true });
     } catch (err) {
       const errors = err.response?.data?.errors;
       const firstError = errors ? Object.values(errors)[0]?.[0] : null;

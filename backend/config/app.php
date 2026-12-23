@@ -71,6 +71,10 @@ return [
     // The React storefront; used for links in emails.
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 
+    // Errors on the live site are emailed here (App\Support\ErrorAlerts).
+    'alert_email' => env('ALERT_EMAIL', env('MAIL_FROM_ADDRESS')),
+    'error_alerts' => (bool) env('ERROR_ALERTS', env('APP_ENV') === 'production'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

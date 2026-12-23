@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Models\StoredImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -55,13 +55,6 @@ class ProductController extends Controller
 
     private function validated(Request $request, ?Product $product = null): array
     {
-        // Serverless hosting (Vercel) has no lasting disk, so an uploaded image would vanish.
-        if (getenv('VERCEL') && $request->hasFile('image')) {
-            throw ValidationException::withMessages([
-                'image' => 'Image uploads are off on the live demo because its server cannot keep files. Save the product without an image.',
-            ]);
-        }
-
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],
@@ -73,7 +66,8 @@ class ProductController extends Controller
             'stock_quantity' => ['required', 'integer', 'min:0', 'max:100000'],
             'is_active' => ['boolean'],
             'is_featured' => ['boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            // Database-kept photos stay under 3 MB so they fit in one Vercel response.
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.(config('shop.image_store') === 'database' ? 3072 : 4096)],
         ], ['sale_price.lt' => 'The sale price must be lower than the price.']);
 
         unset($data['image']);
@@ -95,11 +89,19 @@ class ProductController extends Controller
 
         $file = $request->file('image');
         $name = $product->slug.'-'.Str::lower(Str::random(6)).'.'.$file->extension();
-        $file->move(public_path('images/products'), $name);
+
+        if (config('shop.image_store') === 'database') {
+            // Vercel keeps no files, so the photo lives in the database.
+            StoredImage::create(['path' => 'media/products/'.$name, 'mime' => $file->getMimeType(), 'data' => base64_encode($file->get())]);
+            $path = '/media/products/'.$name;
+        } else {
+            $file->move(public_path('images/products'), $name);
+            $path = '/images/products/'.$name;
+        }
 
         $product->images()->update(['is_primary' => false]);
         $product->images()->create([
-            'image_path' => '/images/products/'.$name,
+            'image_path' => $path,
             'alt_text' => $product->name,
             'is_primary' => true,
             'sort_order' => -1,

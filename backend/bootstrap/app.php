@@ -2,7 +2,9 @@
 
 use App\Http\Middleware\DemoReadOnly;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\ErrorAlerts;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -22,7 +24,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['admin' => EnsureAdmin::class, 'demo.readonly' => DemoReadOnly::class]);
+        $middleware->alias(['admin' => EnsureAdmin::class, 'demo.readonly' => DemoReadOnly::class, 'verified.email' => EnsureEmailIsVerified::class]);
 
         // Safety headers on every response; 120 requests a minute per user or IP on the API.
         $middleware->append(SecurityHeaders::class);
@@ -35,6 +37,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Email the owner about errors on the live site (still logged as well).
+        $exceptions->report(function (Throwable $e) {
+            ErrorAlerts::exception($e);
+        });
+
         // API errors use the same { success, message, errors } shape as normal responses.
         $isApi = fn (Request $request) => $request->is('api/*');
 

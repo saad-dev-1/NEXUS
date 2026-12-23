@@ -49,7 +49,7 @@ class DemoStore
             $admin->fill(['name' => 'Demo Admin', 'password' => Str::random(40)]);
         }
 
-        $admin->forceFill(['is_admin' => true, 'is_demo' => true])->save();
+        $admin->forceFill(['is_admin' => true, 'is_demo' => true, 'email_verified_at' => $admin->email_verified_at ?? now()])->save();
 
         return $admin;
     }
@@ -97,7 +97,7 @@ class DemoStore
         if (! $user->exists) {
             $user->fill(['name' => $name, 'password' => Str::random(40)]);
         }
-        $user->forceFill(['is_demo' => true, 'phone' => sprintf('0300%07d', 1000001 + $i * 1111)])->save();
+        $user->forceFill(['is_demo' => true, 'phone' => sprintf('0300%07d', 1000001 + $i * 1111), 'email_verified_at' => $user->email_verified_at ?? now()])->save();
 
         $address = Address::firstOrCreate(
             ['user_id' => $user->id, 'label' => 'Home'],

@@ -244,6 +244,16 @@ export default function Checkout() {
           Checkout
         </h1>
 
+        {user?.email_verified === false && (
+          <div className="mb-6 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3">
+            <AlertCircle size={16} className="text-warning shrink-0 mt-0.5" />
+            <p className="text-tiny text-text-primary">
+              Please confirm your email before placing an order.{" "}
+              <Link to="/verify-email?redirect=/checkout" className="underline font-medium">Enter your code</Link>
+            </p>
+          </div>
+        )}
+
         {error && (
           <div className="mb-6 flex items-start gap-2 rounded-xl border border-error/30 bg-error/10 p-3">
             <AlertCircle size={16} className="text-error shrink-0 mt-0.5" />

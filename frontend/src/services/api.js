@@ -51,7 +51,12 @@ export const authAPI = {
   updateProfile: (data) => api.put('/profile', data),
   forgotPassword: (email) => api.post('/forgot-password', { email }),
   resetPassword: (data) => api.post('/reset-password', data),
+  verifyEmail: (code) => api.post('/email/verify', { code }),
+  resendCode: () => api.post('/email/resend'),
 };
+
+/** Crashes in the browser are emailed to the owner (live build only). */
+export const reportClientError = (report) => api.post('/client-errors', report);
 
 export const adminAPI = {
   dashboard: () => api.get('/admin/dashboard'),

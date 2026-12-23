@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class DemoReadOnly
 {
-    private const ALLOWED = ['api/v1/logout', 'api/v1/cart', 'api/v1/cart/*', 'api/v1/wishlist', 'api/v1/wishlist/*', 'api/v1/coupons/validate'];
+    private const ALLOWED = ['api/v1/logout', 'api/v1/cart', 'api/v1/cart/*', 'api/v1/wishlist', 'api/v1/wishlist/*', 'api/v1/coupons/validate', 'api/v1/client-errors'];
 
     public function handle(Request $request, Closure $next): Response
     {

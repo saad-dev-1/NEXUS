@@ -18,4 +18,13 @@ return [
 
     // Offer the one-click, read-only admin demo (POST /demo/admin).
     'demo_enabled' => (bool) env('DEMO_ENABLED', false),
+
+    // New customers confirm their email with a 6-digit code before ordering.
+    // On by default only when real email is set up (MAIL_MAILER not log/array);
+    // EMAIL_VERIFICATION=false turns it off, e.g. if email sending breaks.
+    'email_verification' => (bool) env('EMAIL_VERIFICATION', ! in_array(env('MAIL_MAILER', 'log'), ['log', 'array'], true)),
+
+    // Where uploaded product photos go: "public" (public/images/products) or
+    // "database" (hosts with no lasting disk, such as Vercel).
+    'image_store' => env('IMAGE_STORE', getenv('VERCEL') ? 'database' : 'public'),
 ];
